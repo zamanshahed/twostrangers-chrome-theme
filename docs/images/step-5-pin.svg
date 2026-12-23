@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 360" font-family="Segoe UI,Arial,sans-serif">
+<rect width="900" height="360" rx="14" fill="#f4f6f8"/>
+<rect x="30" y="24" width="840" height="312" rx="10" fill="#fff" stroke="#d0d7de"/>
+<rect x="30" y="24" width="840" height="48" rx="10" fill="#e8eaed"/>
+<rect x="60" y="34" width="440" height="28" rx="14" fill="#fff"/><text x="80" y="54" font-size="15" fill="#202124">twostrangers.bd</text>
+<rect x="770" y="34" width="28" height="28" rx="6" fill="#fff" stroke="#e5484d" stroke-width="3"/><text x="776" y="55" font-size="17">🧩</text>
+<rect x="520" y="78" width="320" height="130" rx="10" fill="#fff" stroke="#c0c4c9"/>
+<text x="540" y="108" font-size="15" font-weight="700" fill="#202124">Extensions</text>
+<rect x="534" y="122" width="292" height="40" rx="6" fill="#f1f3f4"/>
+<rect x="544" y="130" width="24" height="24" rx="4" fill="#1fa77a"/><text x="580" y="148" font-size="15" fill="#202124">Two Strangers Themes</text>
+<text x="780" y="150" font-size="18" fill="#e5484d">📌</text>
+<circle cx="52" cy="306" r="16" fill="#e5484d"/><text x="46" y="312" font-size="18" fill="#fff" font-weight="700">5</text>
+<text x="80" y="312" font-size="17" fill="#24292f">Click the puzzle icon 🧩 and <tspan font-weight="700">pin</tspan> Two Strangers Themes so its button stays visible.</text>
+</svg>

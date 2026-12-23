@@ -1,0 +1,45 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="popup.css"></head>
+<body>
+  <h1>Two Strangers Themes</h1>
+  <div id="list"></div>
+
+  <h2>Keyboard</h2>
+  <label class="row"><input type="checkbox" id="sc"> Shortcuts enabled</label>
+  <label class="row"><input type="checkbox" id="af"> Auto-focus message box</label>
+  <label class="row"><input type="checkbox" id="crt"> CRT screen effect (retro dark themes)</label>
+  <label class="row"><input type="checkbox" id="bg"> Cyberpunk background (grid + glow)</label>
+  <div class="bind"><span>Font style</span><select id="font">
+    <option value="future">Futuristic</option>
+    <option value="pixel">Pixel (LCD)</option>
+    <option value="mono">System mono</option>
+    <option value="serif">Serif</option>
+    <option value="rounded">Rounded</option>
+    <option value="site">Site font</option>
+  </select></div>
+  <div class="bind"><span>Text size</span><select id="scale">
+    <option value="90">Small</option>
+    <option value="100">Normal</option>
+    <option value="110">Large</option>
+    <option value="125">Larger</option>
+    <option value="150">Largest</option>
+  </select></div>
+  <div class="bind"><span>Pager window size</span><select id="pagerSize">
+    <option value="xs">Compact</option>
+    <option value="sm">Small</option>
+    <option value="md">Normal</option>
+    <option value="lg">Large</option>
+    <option value="xl">Huge</option>
+  </select></div>
+  <label class="row"><input type="checkbox" id="pn"> Show connection details panel</label>
+  <label class="row"><input type="checkbox" id="np"> Network ping graph (same-origin only, no IP)</label>
+  <label class="row"><input type="checkbox" id="sw"> Show theme button on the page</label>
+  <div class="bind"><span>Next stranger</span><button data-k="next"></button></div>
+  <div class="bind"><span>Focus message box</span><button data-k="focus"></button></div>
+  <div class="bind"><span>Focus (2nd key)</span><button data-k="focusAlt"></button></div>
+  <div class="bind"><span>Next theme (+Shift: prev)</span><button data-k="theme"></button></div>
+  <p class="hint">Click a key box, then press the new combo. <kbd>Esc</kbd> cancels, <kbd>Del</kbd> clears. Plain keys only work when you're not typing.</p>
+  <script src="../themes.js"></script>
+  <script src="../keys.js"></script>
+  <script src="popup.js"></script>
+</body></html>

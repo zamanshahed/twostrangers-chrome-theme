@@ -1,0 +1,10 @@
+# Build output: rebuilt any time with  powershell tools/build.ps1
+/output/
+/dist/
+/output.zip
+
+# Local tooling / OS noise
+/.claude/
+node_modules/
+Thumbs.db
+.DS_Store

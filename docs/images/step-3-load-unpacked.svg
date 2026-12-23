@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 360" font-family="Segoe UI,Arial,sans-serif">
+<rect width="900" height="360" rx="14" fill="#f4f6f8"/>
+<rect x="30" y="24" width="840" height="312" rx="10" fill="#fff" stroke="#d0d7de"/>
+<rect x="30" y="24" width="840" height="60" rx="10" fill="#e8f0fe"/>
+<rect x="56" y="38" width="150" height="34" rx="17" fill="#fff" stroke="#1a73e8" stroke-width="1.5"/><text x="80" y="60" font-size="15" fill="#1a73e8" font-weight="600">Load unpacked</text>
+<rect x="220" y="38" width="150" height="34" rx="17" fill="#fff" stroke="#c0c4c9"/><text x="243" y="60" font-size="15" fill="#5f6368">Pack extension</text>
+<rect x="384" y="38" width="90" height="34" rx="17" fill="#fff" stroke="#c0c4c9"/><text x="408" y="60" font-size="15" fill="#5f6368">Update</text>
+<rect x="48" y="32" width="166" height="46" rx="10" fill="none" stroke="#e5484d" stroke-width="3"/>
+<text x="56" y="130" font-size="15" fill="#5f6368">(Only visible when Developer mode is ON)</text>
+<circle cx="52" cy="306" r="16" fill="#e5484d"/><text x="46" y="312" font-size="18" fill="#fff" font-weight="700">3</text>
+<text x="80" y="312" font-size="17" fill="#24292f">Click <tspan font-weight="700">Load unpacked</tspan>.</text>
+</svg>

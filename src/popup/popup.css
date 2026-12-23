@@ -1,0 +1,11 @@
+body{width:280px;margin:0;padding:12px;font:13px system-ui,sans-serif;color:#10231b}
+h1{font-size:14px;margin:0 0 8px}
+h2{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:#5d6f66;margin:10px 0 4px}
+.row{display:flex;gap:8px;align-items:center;padding:5px 6px;border-radius:6px;cursor:pointer}
+.row:hover{background:#eef5f1}
+.hint{color:#5d6f66;font-size:11px}
+kbd{background:#eef5f1;border:1px solid #dbe7e0;border-radius:3px;padding:0 4px}
+.sw{width:12px;height:12px;border:1px solid #0004;display:inline-block;flex:none}
+.bind{display:flex;justify-content:space-between;align-items:center;padding:3px 6px}
+.bind button{min-width:70px;font:12px ui-monospace,Consolas,monospace;padding:3px 8px;border:1px solid #b9c9c0;background:#fff;border-radius:4px;cursor:pointer}
+.bind button.rec{border-color:#006a4e;background:#e3f3ec}

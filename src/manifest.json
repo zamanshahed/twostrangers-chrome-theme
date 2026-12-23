@@ -1,0 +1,54 @@
+{
+  "manifest_version": 3,
+  "name": "Two Strangers Themes",
+  "version": "0.7.5",
+  "description": "Themes (incl. retro terminal dark/light) and keyboard shortcuts for twostrangers.bd.",
+  "permissions": [
+    "storage"
+  ],
+  "host_permissions": [
+    "https://twostrangers.bd/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "icons": {
+    "16": "icons/16.png",
+    "48": "icons/48.png",
+    "128": "icons/128.png"
+  },
+  "action": {
+    "default_title": "Two Strangers Themes",
+    "default_popup": "popup/popup.html"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://twostrangers.bd/*"
+      ],
+      "js": [
+        "themes.js",
+        "keys.js",
+        "content.js",
+        "switcher.js",
+        "panel.js",
+        "bgfx.js",
+        "resizer.js"
+      ],
+      "run_at": "document_start",
+      "css": [
+        "fonts.css"
+      ]
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "fonts/*"
+      ],
+      "matches": [
+        "https://twostrangers.bd/*"
+      ]
+    }
+  ]
+}

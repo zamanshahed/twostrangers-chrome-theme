@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 360" font-family="Segoe UI,Arial,sans-serif">
+<rect width="900" height="360" rx="14" fill="#f4f6f8"/>
+<rect x="30" y="28" width="840" height="304" rx="10" fill="#fff" stroke="#d0d7de"/>
+<text x="54" y="64" font-size="20" font-weight="700" fill="#24292f">two-strangers-themes</text>
+<rect x="640" y="40" width="110" height="36" rx="6" fill="#1f883d"/><text x="662" y="64" font-size="16" fill="#fff" font-weight="600">&lt;&gt; Code ▾</text>
+<rect x="560" y="84" width="280" height="190" rx="8" fill="#fff" stroke="#d0d7de"/>
+<text x="580" y="116" font-size="15" fill="#57606a">Local</text>
+<text x="580" y="150" font-size="15" fill="#24292f">Clone</text>
+<text x="580" y="180" font-size="15" fill="#24292f">Open with GitHub Desktop</text>
+<rect x="568" y="196" width="264" height="40" rx="6" fill="#ddf4ff" stroke="#e5484d" stroke-width="3"/>
+<text x="580" y="222" font-size="16" fill="#24292f" font-weight="700">Download ZIP</text>
+<circle cx="52" cy="304" r="16" fill="#e5484d"/><text x="46" y="310" font-size="18" fill="#fff" font-weight="700">1</text>
+<text x="80" y="310" font-size="17" fill="#24292f">Click the green <tspan font-weight="700">Code</tspan> button, then <tspan font-weight="700">Download ZIP</tspan>.</text>
+<path d="M600 226 L590 226" stroke="#e5484d" stroke-width="3"/>
+</svg>
