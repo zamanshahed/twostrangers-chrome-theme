@@ -177,3 +177,20 @@ In the pager the settings column is an overlay over the whole screen (and the he
 ## Addendum 16 (23 Dec 2026): unknown country falls back to Bangladesh (v0.7.7)
 
 The details panel used a globe + "Country not shown" when the site's `#rc-cc` pill is hidden (the site only shows "From <country>" when it differs from yours, or when unknown). It now shows the Bangladesh flag and "Bangladesh" (sub-line "Default: same as yours, or unknown"). The flag uses the bundled Twemoji flag font (`.flag`).
+
+## Addendum 17 (23 Dec 2026): per-chat message counters (v0.7.8)
+
+Details panel gets Sent / Received / Total messages for the current chat, counted live from `#rc-msgs > .msg-me` (excluding `.is-failed`) and `> .msg-them`; system notes and receipts are not counted. The site rebuilds that list per chat, so the counts reset on a new chat and stay visible after the chat ends.
+
+## Addendum 18 (23 Dec 2026): separate, minimizable, draggable boxes (v0.7.9)
+
+`panel.js` UI rewritten: the single panel is now four boxes: Stranger (country), This chat (status, typing, time, interests, sent/received/total), Your network (signal, ping graph, numbers), Today (chats today, average, privacy note). Each has a header (drag handle) with a minimize button (`min` state). Default homes: Stranger + This chat stack in the gutter left of the site's chat box (`#rc .rc-box` rect), Network + Today on the right (starting below the `i` tab); stacks reflow when a box is minimized or moved. Dragging sets an explicit `pos` (clamped to the viewport); double-click the header to send it home; arrow keys (Shift = bigger) move a focused header. Layout `{min,pos,z}` per box is saved in `chrome.storage.local` (`crxBoxes`). Positions are applied through a generated constructable stylesheet (`posSheet`, rules `.box[data-id=...]`), never inline styles (page CSP). If either gutter is narrower than a box (232px + gaps) the boxes fall back to a stacked sheet behind the edge tab (no drag). The old "shift the chat column left" hack (`data-crx-panel`) is gone.
+Verified in the browser pane on the local mirror (real scripts): default placement both sides at 1440px, real mouse drag to the middle, minimize reflow, double-click reset, saved state, narrow fallback at 1000px, pager skin at 1280px. Not verified: real Chrome / touch dragging.
+
+## Addendum 19 (23 Dec 2026): emoji-only messages without a box, bigger (v0.8.0)
+
+The site already styles `.msg.is-emoji` (no background, 2.6rem), but the theme layers re-added a fill (`.msg-me` green, extraCss), a retro border, the neon arrival glow (box-shadow animation) and text-glow. New `emojiCss()` (last in every theme, `!important`): no background/border/shadow/text-shadow, 3.4rem. Applies to every message the site marks big-emoji, not only a single emoji (CSS can't count them).
+
+## Addendum 20 (23 Dec 2026): README/images refresh (v0.8.1)
+
+README rewritten for the current state (Glitch default, boxes, emoji, themes table with light/dark + extras, look-settings table, changelog); all screenshots regenerated from the real scripts on the local mirror (10 home themes + site default, chats with sample emoji, custom box layout, popup). Popup/switcher label renamed "connection boxes".

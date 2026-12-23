@@ -244,7 +244,16 @@
     const sel = `html[data-crx-theme="${id}"]`;
     const decl = Object.entries(t.vars).map(([k, v]) => `--${k}:${v};`).join("");
     const crt = t.crt && (!opts || opts.crt !== false);
-    return `${sel}{${decl}color-scheme:${t.scheme};}` + extraCss(sel, t) + motionCss(sel, t) + (t.retro ? retroCss(sel, t) : "") + (crt ? crtCss(sel) : "") + (t.pager ? pagerCss(sel, t, opts) : "");
+    return `${sel}{${decl}color-scheme:${t.scheme};}` + extraCss(sel, t) + motionCss(sel, t) + (t.retro ? retroCss(sel, t) : "") + (crt ? crtCss(sel) : "") + (t.pager ? pagerCss(sel, t, opts) : "") + emojiCss(sel);
+  }
+
+  // Emoji-only messages (the site's .is-emoji): no bubble at all in any theme, and a bit bigger than the site's 2.6rem.
+  // Placed last and !important so it beats the theme's bubble fill (.msg-me green), retro border, neon glow and text-glow.
+  function emojiCss(sel) {
+    const m = `${sel} .msg.is-emoji:is(.msg-me,.msg-them)`;
+    return `${m}{background:none !important;border:0 !important;box-shadow:none !important;text-shadow:none !important;` +
+      `padding:0 4px !important;font-size:3.4rem !important;line-height:1.15 !important;}` +
+      `${m} .txt{text-shadow:none !important;}`;
   }
 
   // Font style and text size: independent of the colour theme, so they also work on "Site default".

@@ -1,4 +1,5 @@
-// Right-hand "connection details" panel, shown while the chat screen is open.
+// "Connection details": four boxes (Stranger, This chat, Your network, Today) beside the chat, each minimizable and draggable.
+// Shown while the chat screen is open.
 // Everything here is read from what the page already shows (country pill, status, typing), measured
 // locally (chat timer), or a same-origin HEAD ping to twostrangers.bd itself (no other host, ever).
 // The site never exposes the other person's IP / ISP, so none is shown, and the network section below
@@ -7,32 +8,40 @@
   const CSS = `
     :host{all:initial}
     *{box-sizing:border-box}
-    .wrap{position:fixed;right:14px;top:14px;z-index:2147483647;font:13px/1.35 var(--font,ui-monospace,Consolas,monospace);color:var(--ink,#eee)}
-    .wrap[hidden]{display:none}
-    .tab{position:absolute;right:0;top:0;width:34px;height:34px;border:1px solid var(--line,#555);background:var(--card,#111);color:var(--green,#3f3);
-      cursor:pointer;font:700 15px var(--font,monospace);border-radius:var(--radius,8px);padding:0}
-    .tab{transition:transform .15s ease,box-shadow .2s ease}
+    .layer{position:fixed;inset:0;z-index:2147483647;pointer-events:none;font:13px/1.35 var(--font,ui-monospace,Consolas,monospace);color:var(--ink,#eee)}
+    .layer[hidden]{display:none}
+    .sheet{display:contents}
+    .sheet[hidden]{display:none !important}
+    .tab{position:fixed;right:14px;top:14px;pointer-events:auto;width:34px;height:34px;border:1px solid var(--line,#555);background:var(--card,#111);color:var(--green,#3f3);
+      cursor:pointer;font:700 15px var(--font,monospace);border-radius:var(--radius,8px);padding:0;transition:transform .15s ease,box-shadow .2s ease}
     .tab:hover{box-shadow:0 0 14px color-mix(in srgb,var(--green,#3f3) 60%,transparent)}
     .tab:active{transform:scale(.9)}
     .tab:hover,.tab:focus-visible{outline:2px solid var(--green,#3f3);outline-offset:2px}
-    .panel{width:244px;max-height:calc(100vh - 28px);overflow:auto;margin-right:42px;background:var(--card,#111);border:1px solid var(--line,#444);
-      border-radius:var(--radius,10px);box-shadow:var(--shadow-big,0 8px 30px #0008);padding:10px 12px 12px}
-    .panel[hidden]{display:none}
-    .panel{animation:crxP-in .18s cubic-bezier(.2,.9,.3,1) both}
+    /* ---- boxes: one per topic, each minimizable and draggable. Positions come from a generated stylesheet (posSheet). ---- */
+    .box{position:fixed;width:232px;pointer-events:auto;background:var(--card,#111);border:1px solid var(--line,#444);
+      border-radius:var(--radius,10px);box-shadow:var(--shadow-big,0 8px 30px #0008);animation:crxP-in .18s cubic-bezier(.2,.9,.3,1) both}
     @keyframes crxP-in{from{opacity:0;transform:translateY(6px) scale(.98)}to{opacity:1;transform:none}}
+    .box.drag{box-shadow:0 12px 34px #000a,0 0 0 1px var(--green,#3f3);animation:none}
+    .hd{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:6px 6px 6px 12px;cursor:grab;user-select:none;touch-action:none;
+      border-bottom:1px dashed var(--line,#444)}
+    .box.drag .hd{cursor:grabbing}
+    .box.min .hd{border-bottom:0}
+    .hd:focus-visible{outline:2px solid var(--green,#3f3);outline-offset:-2px}
+    .mb{width:22px;height:22px;padding:0;border:1px solid var(--line,#555);background:transparent;color:var(--muted,#999);cursor:pointer;border-radius:var(--radius,6px);font:700 14px/1 var(--font,monospace)}
+    .mb:hover,.mb:focus-visible{color:var(--green,#3f3);border-color:var(--green,#3f3);outline:none}
+    .bd{padding:10px 12px 12px;max-height:calc(100vh - 90px);overflow:auto}
+    .box.min .bd{display:none}
     .dot.on{animation:crxP-pulse 1.6s ease-in-out infinite}
     @keyframes crxP-pulse{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--green-2,#3f3) 55%,transparent)}50%{box-shadow:0 0 0 4px color-mix(in srgb,var(--green-2,#3f3) 0%,transparent)}}
-    @media (prefers-reduced-motion:reduce){.panel{animation:none}.tab{transition:none}.dot.on{animation:none}}
-    h2{margin:0 0 8px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted,#999);font-weight:700}
-    h3{margin:0 0 6px;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted,#999);font-weight:700}
-    .country{display:flex;align-items:center;gap:10px;padding:8px;margin-bottom:8px;border:1px solid var(--line,#444);background:var(--soft,#0003)}
+    @media (prefers-reduced-motion:reduce){.box{animation:none}.tab{transition:none}.dot.on{animation:none}}
+    h2{margin:0;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted,#999);font-weight:700}
+    .country{display:flex;align-items:center;gap:10px}
     .flag{font:34px/1 "CRX Flags","Segoe UI Emoji","Apple Color Emoji",sans-serif}
     .cname{font-weight:700;font-size:15px;color:var(--green-2,var(--green,#3f3))}
     .csub{color:var(--muted,#999);font-size:11px}
     dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:3px 10px}
     dt{color:var(--muted,#999)}
     dd{margin:0;text-align:right;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
-    hr{border:0;border-top:1px dashed var(--line,#444);margin:8px 0}
     .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;background:var(--muted,#888)}
     .dot.on{background:var(--green-2,#3f3)}
     .note{margin-top:8px;color:var(--muted,#999);font-size:11px}
@@ -50,20 +59,21 @@
     .spark .line{fill:none;stroke:var(--green-2,#3f3);stroke-width:1.5;vector-effect:non-scaling-stroke}
     .spark .fail{stroke:var(--red,#e55);stroke-width:1.5;vector-effect:non-scaling-stroke}
     .netnote{color:var(--muted,#999);font-size:10.5px;margin-top:4px}
-    /* Narrow windows: no side column. A small edge tab opens the details as a sheet between the header and the composer. */
-    .wrap.narrow{right:0;top:0}
-    .wrap.narrow .tab{position:fixed;right:0;top:46%;width:30px;height:40px;border-right:0;border-radius:8px 0 0 8px;opacity:.9}
-    .wrap.narrow.side .tab{right:336px}
-    .wrap.narrow.side .panel{right:344px}
-    .wrap.narrow .panel{position:fixed;left:8px;right:8px;top:74px;width:auto;max-width:440px;margin:0 auto;max-height:calc(100vh - 160px);max-height:calc(100dvh - 160px)}
-    :host-context(html[data-crx-theme^="pager"]) .panel{border-radius:10px;border-width:3px;box-shadow:0 0 0 4px #17191d,0 0 0 6px #3b3e46,0 10px 30px #0008}
+    /* Not enough room beside the chat: no floating boxes. A small edge tab opens them stacked, as a sheet. */
+    .layer.narrow .tab{right:0;top:46%;width:30px;height:40px;border-right:0;border-radius:8px 0 0 8px;opacity:.9}
+    .layer.narrow.side .tab{right:336px}
+    .layer.narrow .sheet{display:flex;flex-direction:column;gap:8px;position:fixed;left:8px;right:8px;top:74px;max-width:440px;margin:0 auto;
+      max-height:calc(100vh - 160px);max-height:calc(100dvh - 160px);overflow:auto;pointer-events:auto}
+    .layer.narrow.side .sheet{right:344px}
+    .layer.narrow .box{position:static;width:auto;flex:none}
+    .layer.narrow .hd{cursor:default}
+    :host-context(html[data-crx-theme^="pager"]) .box{border-radius:10px;border-width:3px;box-shadow:0 0 0 4px #17191d,0 0 0 6px #3b3e46,0 10px 30px #0008}
   `;
   const sheet = new CSSStyleSheet();
   sheet.replaceSync(CSS);
 
-  // While the panel is open on a wide window, move the chat column left so the panel never covers messages.
-  const pageSheet = new CSSStyleSheet();
-  pageSheet.replaceSync('html[data-crx-panel]:not([data-crx-theme^="pager"]) #rc{left:56px !important;right:304px !important;}');
+  // Per-box positions (generated from the layout state; a constructable sheet because the page CSP blocks inline styles).
+  const posSheet = new CSSStyleSheet();
 
   const st = {
     connected: false, connectedAt: 0, endedAt: 0,
@@ -127,8 +137,24 @@
   }
 
   let settings = { ...CRX_DEFAULTS };
-  let host, wrap, tab, panel, V = {};
+  let host, layer, sheetEl, tab, V = {};
   let narrowOpen = false; // sheet state on narrow windows (not saved: it starts closed every time)
+
+  // ---------- boxes: layout state ----------
+  // Default homes: Stranger + This chat stack in the gutter LEFT of the chat, Network + Today in the gutter RIGHT.
+  // A dragged box gets an explicit pos [x,y] (px, viewport); double-click its header to send it home.
+  const BOXES = [
+    { id: "stranger", title: "Stranger", side: "l" },
+    { id: "chat", title: "This chat", side: "l" },
+    { id: "net", title: "Your network", side: "r" },
+    { id: "today", title: "Today", side: "r" }
+  ];
+  const BOXW = 232, GAP = 12;
+  const lay = {}; BOXES.forEach((b) => { lay[b.id] = { min: false, pos: null, z: 1 }; });
+  const BOX = {};
+  let zTop = 1, drag = null, lastPos = "", isNarrow = false;
+  let saveT = 0;
+  function saveLay() { clearTimeout(saveT); saveT = setTimeout(() => chrome.storage.local.set({ crxBoxes: lay }), 150); }
 
   const $ = (id) => document.getElementById(id);
   const mmss = (ms) => { const s = Math.max(0, Math.round(ms / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
@@ -201,30 +227,86 @@
     });
   }
 
+  // One box = header (title, minimize button; drag handle) + body. Returns the body to fill.
+  function makeBox(def) {
+    const id = def.id;
+    const el = document.createElement("section"); el.className = "box"; el.setAttribute("data-id", id);
+    const hd = document.createElement("div"); hd.className = "hd"; hd.tabIndex = 0;
+    hd.title = "Drag to move. Double-click to put back. Arrow keys also move it.";
+    const h = document.createElement("h2"); h.textContent = def.title;
+    const mb = document.createElement("button"); mb.type = "button"; mb.className = "mb";
+    const body = document.createElement("div"); body.className = "bd";
+    hd.append(h, mb); el.append(hd, body);
+    BOX[id] = { el, hd, mb, body };
+
+    mb.addEventListener("click", () => { lay[id].min = !lay[id].min; paintBox(id); layout(); saveLay(); });
+
+    hd.addEventListener("pointerdown", (e) => {
+      if (e.button !== 0 || isNarrow || e.target.closest("button")) return;
+      const r = el.getBoundingClientRect();
+      drag = { id, dx: e.clientX - r.left, dy: e.clientY - r.top };
+      lay[id].z = ++zTop;
+      hd.setPointerCapture(e.pointerId); el.classList.add("drag"); e.preventDefault();
+    });
+    hd.addEventListener("pointermove", (e) => {
+      if (!drag || drag.id !== id) return;
+      lay[id].pos = [e.clientX - drag.dx, e.clientY - drag.dy];
+      layout();
+    });
+    const end = () => { if (!drag || drag.id !== id) return; drag = null; el.classList.remove("drag"); saveLay(); };
+    hd.addEventListener("pointerup", end);
+    hd.addEventListener("pointercancel", end);
+    hd.addEventListener("dblclick", (e) => {
+      if (isNarrow || e.target.closest("button")) return;
+      lay[id].pos = null; layout(); saveLay();
+    });
+    hd.addEventListener("keydown", (e) => {
+      const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+      if (!d || isNarrow || e.altKey || e.ctrlKey || e.metaKey) return;
+      const r = el.getBoundingClientRect(), n = e.shiftKey ? 40 : 10;
+      lay[id].pos = [r.left + d[0] * n, r.top + d[1] * n]; lay[id].z = ++zTop;
+      e.preventDefault(); e.stopPropagation(); layout(); saveLay();
+    });
+    paintBox(id);
+    return body;
+  }
+  function paintBox(id) {
+    const b = BOX[id], min = lay[id].min;
+    b.el.classList.toggle("min", min);
+    b.mb.textContent = min ? "+" : "\u2013";
+    b.mb.title = b.mb.ariaLabel = min ? "Expand" : "Minimize";
+    b.mb.setAttribute("aria-expanded", String(!min));
+  }
+
   function build() {
     host = document.createElement("div");
     host.id = "crx-panel";
     const root = host.attachShadow({ mode: "open" });
-    root.adoptedStyleSheets = [sheet];
-    wrap = document.createElement("div"); wrap.className = "wrap"; wrap.hidden = true;
-    wrap.setAttribute("role", "complementary"); wrap.setAttribute("aria-label", "Connection details");
+    root.adoptedStyleSheets = [sheet, posSheet];
+    layer = document.createElement("div"); layer.className = "layer"; layer.hidden = true;
+    layer.setAttribute("role", "complementary"); layer.setAttribute("aria-label", "Connection details");
     tab = document.createElement("button"); tab.className = "tab"; tab.textContent = "i"; tab.title = "Connection details";
-    panel = document.createElement("div"); panel.className = "panel";
+    sheetEl = document.createElement("div"); sheetEl.className = "sheet";
 
-    const h = document.createElement("h2"); h.textContent = "Connection details";
+    // box: Stranger
+    let body = makeBox(BOXES[0]);
     const c = document.createElement("div"); c.className = "country";
     V.flag = document.createElement("span"); V.flag.className = "flag";
     const ct = document.createElement("div");
     V.cname = document.createElement("div"); V.cname.className = "cname";
     V.csub = document.createElement("div"); V.csub.className = "csub";
     ct.append(V.cname, V.csub); c.append(V.flag, ct);
+    body.append(c);
 
+    // box: This chat (status, timer, interests and this chat's message counts)
+    body = makeBox(BOXES[1]);
     const dl1 = document.createElement("dl");
     row(dl1, "Status", "status"); row(dl1, "Typing", "typing"); row(dl1, "Chat time", "time"); row(dl1, "Interests", "int");
+    row(dl1, "Sent", "sent"); row(dl1, "Received", "recv"); row(dl1, "Total messages", "total");
+    body.append(dl1);
 
-    // network section: signal bars, sparkline (live ping graph), and the numbers behind it
-    const netSec = document.createElement("div");
-    const h3 = document.createElement("h3"); h3.textContent = "Your network";
+    // box: Your network (signal bars, sparkline = live ping graph, and the numbers behind it)
+    body = makeBox(BOXES[2]);
     const sigrow = document.createElement("div"); sigrow.className = "sigrow";
     V.sig = document.createElement("span"); V.sig.className = "sig l0";
     for (let i = 0; i < 4; i++) V.sig.appendChild(document.createElement("i"));
@@ -241,18 +323,22 @@
     row(dlN, "Packet loss", "loss"); row(dlN, "Network", "ntype"); row(dlN, "Online", "online");
     const netNote = document.createElement("div"); netNote.className = "netnote";
     netNote.textContent = "Ping is a same-origin request to twostrangers.bd itself - no other host, no IP shown.";
-    netSec.append(h3, sigrow, V.spark, dlN, netNote);
+    body.append(sigrow, V.spark, dlN, netNote);
 
+    // box: Today
+    body = makeBox(BOXES[3]);
     const dl3 = document.createElement("dl");
     row(dl3, "Chats today", "today"); row(dl3, "Avg chat", "avgchat");
     const note = document.createElement("div"); note.className = "note";
     note.textContent = "Their IP and ISP are not available: the site never shares them.";
-    panel.append(h, c, dl1, document.createElement("hr"), netSec, document.createElement("hr"), dl3, note);
-    wrap.append(panel, tab);
-    root.append(wrap);
+    body.append(dl3, note);
+
+    BOXES.forEach((b) => sheetEl.append(BOX[b.id].el));
+    layer.append(sheetEl, tab);
+    root.append(layer);
 
     tab.addEventListener("click", () => {
-      if (wrap.classList.contains("narrow")) { narrowOpen = !narrowOpen; render(); }
+      if (isNarrow) { narrowOpen = !narrowOpen; render(); }
       else chrome.storage.sync.set({ panelOpen: !settings.panelOpen });
     });
     // Esc, or a tap outside, closes the narrow sheet
@@ -261,25 +347,52 @@
     addEventListener("resize", () => render());
     addEventListener("online", render);
     addEventListener("offline", render);
-    document.adoptedStyleSheets = [...document.adoptedStyleSheets, pageSheet];
     document.documentElement.appendChild(host); // not <body>: pager themes make body a containing block
+  }
+
+  // Is there room for floating boxes on BOTH sides of the chat column? (measured from the site's own chat box, so it also
+  // fits the pager skin and the site's docked settings column.)
+  function chatRect() {
+    const el = document.querySelector("#rc .rc-box");
+    const r = el && el.getBoundingClientRect();
+    return r && r.width > 0 ? r : null;
+  }
+  function roomOk(r) { const need = BOXW + GAP + 8; return !!r && r.left >= need && innerWidth - r.right >= need; }
+
+  // Place every box: default ones stack in their gutter (reflowing when one is minimized or moved), dragged ones sit at pos.
+  function layout() {
+    const r = chatRect();
+    let css = "";
+    if (!isNarrow && r) {
+      const y = { l: 14, r: 58 }; // right column starts below the "i" tab
+      const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+      BOXES.forEach((d) => {
+        const L = lay[d.id], el = BOX[d.id].el;
+        let x, yy;
+        if (L.pos) { x = clamp(L.pos[0], 0, innerWidth - BOXW); yy = clamp(L.pos[1], 0, innerHeight - 34); }
+        else {
+          x = d.side === "l" ? Math.max(0, r.left - GAP - BOXW) : Math.min(innerWidth - BOXW, r.right + GAP);
+          yy = y[d.side]; y[d.side] += el.offsetHeight + 10;
+        }
+        css += `.box[data-id="${d.id}"]{left:${Math.round(x)}px;top:${Math.round(yy)}px;z-index:${L.z || 1}}`;
+      });
+    }
+    if (css !== lastPos) { lastPos = css; posSheet.replaceSync(css); }
   }
 
   function render() {
     tickState();
     const chat = $("rc");
-    wrap.hidden = !(settings.showPanel && chat && !chat.hidden);
-    // Side column only when there is room: the pager skin is 460px wide in the middle, so it needs more space.
+    layer.hidden = !(settings.showPanel && chat && !chat.hidden);
+    if (layer.hidden) return;
     const pager = (document.documentElement.getAttribute("data-crx-theme") || "").startsWith("pager");
-    // With the site's settings column showing (non-pager), the right edge is taken: use the compact tab/sheet, left of it.
+    // With the site's settings column showing (non-pager), the right edge is taken: put the compact tab left of it.
     const sideOn = !pager && !!settings.sideOpen && document.body.classList.contains("set-docked");
-    const narrow = sideOn || innerWidth < (pager ? 1100 : 1000);
-    wrap.classList.toggle("narrow", narrow);
-    wrap.classList.toggle("side", sideOn);
-    panel.hidden = narrow ? !narrowOpen : !settings.panelOpen;
-    const shift = !narrow && !wrap.hidden && !panel.hidden;
-    document.documentElement.toggleAttribute("data-crx-panel", shift);
-    if (wrap.hidden || panel.hidden) return;
+    isNarrow = !roomOk(chatRect());
+    layer.classList.toggle("narrow", isNarrow);
+    layer.classList.toggle("side", isNarrow && sideOn);
+    sheetEl.hidden = isNarrow ? !narrowOpen : !settings.panelOpen;
+    if (sheetEl.hidden) return;
     const now = Date.now();
     const cc = country();
     // The site only shows a country when it differs from yours; otherwise (same or unknown) fall back to Bangladesh.
@@ -294,6 +407,11 @@
     const t = st.connected ? now - st.connectedAt : st.endedAt ? st.endedAt - st.connectedAt : 0;
     V.time.textContent = st.connectedAt ? mmss(t) + (st.connected ? "" : " (ended)") : "-";
     V.int.textContent = interests() || "-";
+    // This chat's message counts, read from the list the site draws (it holds only the current chat; failed sends excluded).
+    const list = $("rc-msgs");
+    const sent = list ? list.querySelectorAll(":scope > .msg-me:not(.is-failed)").length : 0;
+    const recv = list ? list.querySelectorAll(":scope > .msg-them").length : 0;
+    V.sent.textContent = sent; V.recv.textContent = recv; V.total.textContent = sent + recv;
 
     const stat = pingStats();
     const lvl = signalLevel(stat);
@@ -310,18 +428,29 @@
 
     V.today.textContent = st.stats.chats;
     V.avgchat.textContent = st.stats.chats ? mmss((st.stats.secs / st.stats.chats) * 1000) : "-";
+    layout(); // after the values are in: box heights decide how the default stacks flow
   }
 
   function load(s) {
     settings = { ...CRX_DEFAULTS, ...s };
     if (st.connected) { if (settings.netPing) startPing(settings); else stopPing(); }
-    if (wrap) render();
+    if (layer) render();
   }
 
   function start() {
     build();
     chrome.storage.sync.get(CRX_DEFAULTS, load);
-    chrome.storage.local.get({ crxStats: st.stats }, (r) => { st.stats = r.crxStats; if (st.stats.day !== day()) st.stats = { day: day(), chats: 0, secs: 0 }; });
+    chrome.storage.local.get({ crxStats: st.stats, crxBoxes: {} }, (r) => {
+      st.stats = r.crxStats; if (st.stats.day !== day()) st.stats = { day: day(), chats: 0, secs: 0 };
+      BOXES.forEach((d) => {
+        const v = r.crxBoxes && r.crxBoxes[d.id]; if (!v) return;
+        lay[d.id].min = !!v.min;
+        lay[d.id].pos = Array.isArray(v.pos) && v.pos.length === 2 && v.pos.every(Number.isFinite) ? v.pos : null;
+        lay[d.id].z = Number.isFinite(v.z) ? v.z : 1; zTop = Math.max(zTop, lay[d.id].z);
+        paintBox(d.id);
+      });
+      render();
+    });
     chrome.storage.onChanged.addListener(() => chrome.storage.sync.get(CRX_DEFAULTS, load));
     setInterval(render, 1000);
   }

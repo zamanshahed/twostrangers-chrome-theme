@@ -1,10 +1,10 @@
 # Two Strangers Themes
 
-A free browser extension that gives **[twostrangers.bd](https://twostrangers.bd/)** a new look and a few handy keyboard shortcuts: retro terminal themes, a pager skin, a live "connection details" panel, bigger/smaller text, and more.
+A free browser extension that gives **[twostrangers.bd](https://twostrangers.bd/)** a new look and a few handy keyboard shortcuts: a cyberpunk look by default, ten themes (retro terminals, a pager skin and more), draggable connection boxes, bigger emoji, adjustable text, and more.
 
 > **Unofficial.** This is a fan-made extension. It is not made by, affiliated with, or endorsed by Two Strangers. It only changes how the page *looks* on your own computer; it never sends messages for you.
 
-![Terminal Green theme on the home page](docs/images/home-term-green.png)
+![The default Glitch (cyberpunk) theme in a chat](docs/images/chat-glitch.png)
 
 ## Contents
 
@@ -13,22 +13,26 @@ A free browser extension that gives **[twostrangers.bd](https://twostrangers.bd/
 - [Using it](#using-it)
 - [Keyboard shortcuts](#keyboard-shortcuts)
 - [The settings button (gear)](#the-settings-button-gear)
-- [Themes gallery](#themes-gallery)
+- [Themes](#themes)
+- [Look settings](#look-settings)
 - [Updating](#updating)
+- [What's new](#whats-new)
 - [Troubleshooting](#troubleshooting)
 - [Privacy](#privacy)
 - [For developers](#for-developers)
 
 ## What you get
 
-- **10 themes:** Midnight, Sunset, Terminal Green, Terminal Amber, 80s (C64 blue), 90s (DOS blue), Glitch (cyberpunk), Terminal Paper (light), and two **Pager** skins that turn the page into a little LCD device.
+- **10 themes** (plus "Site default" for the original look). **Glitch (cyberpunk)** is the default. See [Themes](#themes).
+- **Connection boxes:** separate boxes for the stranger's country, this chat (timer, messages sent / received / total), your network quality, and daily stats. Each box can be **minimized** and **dragged anywhere**.
 - **Keyboard shortcuts:** jump to the next stranger, focus the message box, switch theme, all without touching the mouse.
 - **Auto-focus:** the message box is focused for you the moment a stranger connects.
-- **Connection details panel:** the stranger's country, chat timer, your network ping/quality graph, and daily chat stats.
+- **Bigger emoji:** emoji-only messages show with no bubble, a bit larger.
 - **Look settings:** font style, text size, CRT screen effect, animated background, pager window size.
 - **Settings column toggle:** the site's wide-screen settings column is hidden by default, with a gear button to show it.
+- **Smooth chat:** only the newest message animates, so the chat doesn't flash on every update.
 
-![A chat in the Terminal Green theme, with the connection details panel on the right](docs/images/chat-green.png)
+![A chat in the Terminal Green theme, with the connection boxes on both sides of the chat](docs/images/chat-green.png)
 
 *(Screenshots use sample chat messages.)*
 
@@ -84,7 +88,15 @@ Open **[twostrangers.bd](https://twostrangers.bd/)**. The **Glitch (cyberpunk)**
 
 - **Pick a theme or change options:** click the extension's toolbar button (the popup above). Changes apply live and are remembered.
 - **Quick theme switching on the page:** click the small **`>_`** button at the bottom-left of the page. It opens the theme list and a few options.
-- **Connection details:** during a chat, the **`i`** tab at the top-right opens the details panel (country, chat time, network quality). On narrow windows it becomes a small edge tab.
+- **Connection boxes:** during a chat, four boxes sit on either side of the chat (**Stranger** and **This chat** on the left, **Your network** and **Today** on the right).
+  - **Minimize** a box with the **–** button in its corner (it becomes **+** to expand again). The boxes below it move up.
+  - **Move** a box by dragging its title bar anywhere on the screen. With the keyboard, focus a title bar and use the arrow keys (hold `Shift` for bigger steps).
+  - **Put it back** by double-clicking its title bar.
+  - Your layout is remembered. The **`i`** button at the top-right hides or shows all the boxes.
+  - On narrow windows (under about 1250 px) there is no room beside the chat, so the boxes open stacked from a small edge tab instead (they can still be minimized, but not dragged).
+
+  ![Boxes rearranged: one dragged into the chat area, two minimized](docs/images/chat-boxes-custom.png)
+
 - **Turn things off:** every feature has a checkbox in the popup. Choose **Site default** to see the original look.
 
 ## Keyboard shortcuts
@@ -108,23 +120,57 @@ On wide windows (1240 px or wider) the site shows its **Settings** as a column n
 - Click the **X** in its corner, or the gear again, to hide it.
 - On narrower windows the gear does not appear. Use the `⋮` menu → **Settings** as usual.
 
-## Themes gallery
+## Themes
+
+Pick one in the toolbar popup, or cycle with `Alt` + `T`. **Glitch (cyberpunk) is the default.**
+
+| Theme | Look | Light / dark | Extras |
+|---|---|---|---|
+| **Site default** | The website's own colours | follows the site | none |
+| **Midnight** | Deep blue, clean and modern | dark | soft message animation |
+| **Sunset** | Warm orange, clean and modern | light | soft message animation |
+| **Terminal Green** | Classic green phosphor terminal | dark | CRT effect, animated background |
+| **Terminal Amber** | Amber monochrome terminal | dark | CRT effect, animated background |
+| **80s (C64 blue)** | Commodore-style blue and lilac | dark | CRT effect, animated background |
+| **90s (DOS blue)** | DOS blue with yellow text | dark | CRT effect, animated background |
+| **Glitch (cyberpunk)** | Neon teal and magenta with a glitchy RGB split | dark | CRT effect, animated background, glitch text |
+| **Terminal Paper** | Terminal style on warm paper | light | easy on the eyes in daylight |
+| **Pager LCD (classic)** | The page becomes a small grey-green LCD pager | light | resizable device screen |
+| **Pager Backlight (teal)** | The same pager with a teal backlight | dark | resizable device screen |
+
+The terminal and pager themes show messages like a command line (`>` for the stranger, `$` for you) and use a blinking block cursor in the message box. Emoji-only messages never get a prefix or a bubble.
 
 | | |
 |---|---|
-| ![Terminal Green](docs/images/home-term-green.png)<br>**Terminal Green** | ![Terminal Amber](docs/images/home-term-amber.png)<br>**Terminal Amber** |
-| ![80s](docs/images/home-term-80s.png)<br>**80s (C64 blue)** | ![90s](docs/images/home-term-90s.png)<br>**90s (DOS blue)** |
-| ![Glitch](docs/images/home-term-glitch.png)<br>**Glitch (cyberpunk)** | ![Terminal Paper](docs/images/home-term-paper.png)<br>**Terminal Paper (light)** |
+| ![Glitch](docs/images/home-term-glitch.png)<br>**Glitch (cyberpunk), default** | ![Terminal Green](docs/images/home-term-green.png)<br>**Terminal Green** |
+| ![Terminal Amber](docs/images/home-term-amber.png)<br>**Terminal Amber** | ![80s](docs/images/home-term-80s.png)<br>**80s (C64 blue)** |
+| ![90s](docs/images/home-term-90s.png)<br>**90s (DOS blue)** | ![Terminal Paper](docs/images/home-term-paper.png)<br>**Terminal Paper (light)** |
 | ![Midnight](docs/images/home-midnight.png)<br>**Midnight** | ![Sunset](docs/images/home-sunset.png)<br>**Sunset** |
 | ![Pager LCD](docs/images/home-pager-lcd.png)<br>**Pager LCD (classic)** | ![Pager Backlight](docs/images/home-pager-night.png)<br>**Pager Backlight (teal)** |
+| ![Site default](docs/images/home-default.png)<br>**Site default** | |
 
-The Pager themes turn the page into a small device screen. You can drag the handle on its right edge to resize it, or pick a size in the popup. In the pager, a chat looks like this:
+The Pager themes turn the page into a small device screen. Drag the handle on its right edge to resize it, or pick a size in the popup. The connection boxes sit on either side of the device. In the pager, a chat looks like this:
 
 ![A chat in the Pager LCD theme](docs/images/chat-pager-lcd.png)
 
 And a light theme chat:
 
 ![A chat in Terminal Paper](docs/images/chat-paper.png)
+
+## Look settings
+
+All of these are in the toolbar popup (and most in the on-page `>_` menu). They apply to every theme, including Site default, unless noted.
+
+| Setting | Choices |
+|---|---|
+| **Font style** | Futuristic (default), Pixel (LCD), System mono, Serif, Rounded, Site font |
+| **Text size** | Small (90%), Normal, Large (110%), Larger (125%), Largest (150%) |
+| **CRT screen effect** | On/off. Scanlines, vignette and a TV bezel on the dark retro themes (Green, Amber, 80s, 90s, Glitch) |
+| **Cyberpunk background** | On/off. A faint animated grid and glow behind the page on the same five themes |
+| **Pager window size** | Compact, Small, Normal, Large, Huge (pager themes only), or drag the handle |
+| **Show connection boxes** | On/off |
+| **Network ping graph** | On/off. Measures a request to twostrangers.bd itself, nothing else |
+| **Show theme button on the page** | On/off for the little `>_` button |
 
 ## Updating
 
@@ -135,6 +181,18 @@ When a new version is published here:
 3. Refresh twostrangers.bd (`F5`).
 
 Your settings are kept (they are stored in your browser profile, not in the folder).
+
+## What's new
+
+- **0.8.x:** emoji-only messages have no bubble and are larger; the popup says "connection boxes".
+- **0.7.9:** the details panel became four separate boxes, each minimizable and draggable, placed on both sides of the chat.
+- **0.7.8:** sent / received / total message counters for the current chat.
+- **0.7.7:** an unknown or same country now shows Bangladesh.
+- **0.7.6:** Glitch (cyberpunk) is the default theme.
+- **0.7.2 to 0.7.5:** the site's settings column is hidden by default, with a gear toggle and an X; the chat no longer re-animates on every message.
+- **0.7.1:** adapted to the website's December 2026 redesign (shortcuts, auto-focus and the panel work again).
+
+A fuller log with the technical details is in [`docs/PLAN.md`](docs/PLAN.md).
 
 ## Troubleshooting
 
@@ -164,7 +222,7 @@ src/           the extension (load this folder unpacked)
   manifest.json   Manifest V3
   content.js      applies the theme, shortcuts, settings-column toggle, new-message tagging
   themes.js       theme registry + CSS builder
-  panel.js        connection details panel
+  panel.js        connection boxes (draggable, minimizable)
   switcher.js     the on-page ">_" theme button
   bgfx.js         animated background
   resizer.js      pager drag-to-resize handle

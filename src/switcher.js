@@ -101,7 +101,7 @@
     panel.appendChild(bg);
     const pn = document.createElement("button");
     pn.className = "it"; pn.setAttribute("role", "switch"); pn.setAttribute("aria-checked", String(!!state.showPanel));
-    pn.textContent = "Connection details panel";
+    pn.textContent = "Connection boxes";
     pn.addEventListener("click", () => chrome.storage.sync.set({ showPanel: !state.showPanel }));
     panel.appendChild(pn);
     const np = document.createElement("button");
