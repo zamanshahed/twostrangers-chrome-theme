@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Two Strangers Themes",
-  "version": "0.7.5",
+  "version": "0.7.7",
   "description": "Themes (incl. retro terminal dark/light) and keyboard shortcuts for twostrangers.bd.",
   "permissions": [
     "storage"

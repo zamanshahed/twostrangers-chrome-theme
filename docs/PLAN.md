@@ -169,3 +169,11 @@ Root cause: the site's `render()` (rc.js) does `#rc-msgs.textContent = ""` and r
 ## Addendum 14 (23 Dec 2026): close (X) button for the settings column (v0.7.5)
 
 In the pager the settings column is an overlay over the whole screen (and the header gear is hidden beneath it), and the site hides its own close button while docked, so there was no way out. `content.js` now adds `#crx-side-x` (top-right, 40px, themed with the site variables) as a child of `#rc`, shown only while `html[data-crx-side]` and `body.set-docked`; click sets `sideOpen:false`. Deliberately NOT a child of `#rc-side`: the site's `docked()` test is `#rc-side.firstElementChild !== null`. Verified on the live page at 1440px (real CSS + mount code, stubbed chrome.storage): hidden when closed, appears at top-right above the overlay (elementFromPoint hits it), click closes, sheet stays the first child of #rc-side. Not verified: visually under the pager skin in real Chrome.
+
+## Addendum 15 (23 Dec 2026): cyberpunk is the default (v0.7.6)
+
+`CRX_DEFAULTS.theme` is now `term-glitch` (Glitch Terminal, cyberpunk) instead of `default` (the site's own look). Applies to fresh installs and anyone who has never picked a theme; a theme already saved in `chrome.storage.sync` is kept. Pick "Site default" in the popup for the original look.
+
+## Addendum 16 (23 Dec 2026): unknown country falls back to Bangladesh (v0.7.7)
+
+The details panel used a globe + "Country not shown" when the site's `#rc-cc` pill is hidden (the site only shows "From <country>" when it differs from yours, or when unknown). It now shows the Bangladesh flag and "Bangladesh" (sub-line "Default: same as yours, or unknown"). The flag uses the bundled Twemoji flag font (`.flag`).

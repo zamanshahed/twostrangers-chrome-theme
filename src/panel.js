@@ -282,9 +282,10 @@
     if (wrap.hidden || panel.hidden) return;
     const now = Date.now();
     const cc = country();
-    V.flag.textContent = cc ? cc.flag : "\u{1F310}";
-    V.cname.textContent = cc ? cc.name : "Country not shown";
-    V.csub.textContent = cc ? "Stranger's country" : "Same as yours, or unknown";
+    // The site only shows a country when it differs from yours; otherwise (same or unknown) fall back to Bangladesh.
+    V.flag.textContent = cc ? cc.flag : "\u{1F1E7}\u{1F1E9}";
+    V.cname.textContent = cc ? cc.name : "Bangladesh";
+    V.csub.textContent = cc ? "Stranger's country" : "Default: same as yours, or unknown";
     const status = $("rc-status");
     V.status.textContent = "";
     const dot = document.createElement("span"); dot.className = "dot" + (st.connected ? " on" : "");

@@ -1,7 +1,7 @@
 // Shared by content script and popup: defaults + turning a KeyboardEvent into a combo string like "Alt+N".
 (function (root) {
   const DEFAULTS = {
-    theme: "default",
+    theme: "term-glitch", // Glitch Terminal (cyberpunk); "default" = the site's own look
     shortcutsEnabled: true,
     autoFocus: true,
     crt: true,

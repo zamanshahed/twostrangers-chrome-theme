@@ -76,7 +76,7 @@ Click the puzzle-piece icon in your browser's toolbar and click the pin next to 
 
 ### Step 6: Try it
 
-Open **[twostrangers.bd](https://twostrangers.bd/)**, click the extension's button in the toolbar and pick a theme. The page changes instantly, no reload needed.
+Open **[twostrangers.bd](https://twostrangers.bd/)**. The **Glitch (cyberpunk)** theme is applied by default. Click the extension's button in the toolbar to pick a different one (or **Site default** for the original look). The page changes instantly, no reload needed.
 
 ![The toolbar popup, where you pick themes and options](docs/images/popup.png)
 
