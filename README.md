@@ -4,6 +4,8 @@ A free browser extension that gives **[twostrangers.bd](https://twostrangers.bd/
 
 > **Unofficial.** This is a fan-made extension. It is not made by, affiliated with, or endorsed by Two Strangers. It only changes how the page *looks* on your own computer; it never sends messages for you.
 
+> **Read this before using it.** The website's [Terms of Use](https://twostrangers.bd/terms) (25 December 2026) do not allow AI agents, scripts or "browser extensions that act for you" in the chat. This extension only acts when **you** press a key or click, but the site decides how to read its rules, so use it at your own risk.
+
 ![The default Glitch (cyberpunk) theme in a chat](docs/images/chat-glitch.png)
 
 ## Contents
@@ -149,7 +151,7 @@ The terminal and pager themes show messages like a command line (`>` for the str
 | ![Pager LCD](docs/images/home-pager-lcd.png)<br>**Pager LCD (classic)** | ![Pager Backlight](docs/images/home-pager-night.png)<br>**Pager Backlight (teal)** |
 | ![Site default](docs/images/home-default.png)<br>**Site default** | |
 
-The Pager themes turn the page into a small device screen. Drag the handle on its right edge to resize it, or pick a size in the popup. The connection boxes sit on either side of the device. In the pager, a chat looks like this:
+The Pager themes turn the page into a small device screen. Drag the handle on its right edge to resize it, or pick a size in the popup. The connection boxes sit on either side of the device. The `>_` menu also has **Open as separate window**, which shows the pager in its own small browser window without tabs. In the pager, a chat looks like this:
 
 ![A chat in the Pager LCD theme](docs/images/chat-pager-lcd.png)
 
@@ -205,6 +207,7 @@ A fuller log with the technical details is in [`docs/PLAN.md`](docs/PLAN.md).
 | Nothing changes on the site | Reload the page (`F5`). Make sure the extension is **enabled** (toggle on) and you are on `https://twostrangers.bd/`. |
 | Extension disappeared after moving a folder | The browser remembers the *location*. Put the folder back, or remove the extension and load it again from the new place. |
 | Chrome shows "Disable developer mode extensions" at startup | Normal for unpacked extensions: choose *Keep* / dismiss. It is a reminder, not an error. |
+| `Alt` + `N` only shows "Sure?" | That is the website's own check. Press `Alt` + `N` again to move to the next stranger. |
 | Shortcuts don't work | Check **Shortcuts enabled** in the popup. `Alt`-keys work even while typing; plain keys like `/` only work outside text boxes. |
 | The site changed and something broke | The site is updated often and its page structure can change. Please [open an issue](../../issues) saying what looks wrong. |
 | Theme looks wrong or too busy | Turn off **CRT screen effect** and **Cyberpunk background** in the popup, or pick **Midnight**. |
@@ -212,31 +215,36 @@ A fuller log with the technical details is in [`docs/PLAN.md`](docs/PLAN.md).
 ## Privacy
 
 - The extension only runs on `https://twostrangers.bd/*`.
-- It **collects nothing** and sends nothing anywhere. No analytics, no accounts, no servers of its own.
-- Your choices (theme, shortcuts, ...) are saved with the browser's own extension storage (`storage` permission). Chat stats ("chats today", average length) stay on your computer.
-- The network graph measures a request back to twostrangers.bd itself, the same kind of request your browser makes when loading the page. **No IP addresses are shown or collected.** The stranger's IP/ISP is never available.
-- It does not read, store or send your messages, and it never sends messages or clicks "Next" for you; shortcuts only press the buttons you could press yourself.
+- It **collects nothing**. No analytics, no accounts, no servers of its own. The only request it makes is the network check below.
+- Your choices (theme, shortcuts, ...) are saved with the browser's own extension storage (`storage` permission). Chat stats ("chats today", average length) stay on your computer. It also sets the website's own "settings column open" preference to closed, if you have never chosen one.
+- The network graph sends a small request to twostrangers.bd itself every 4 seconds while a chat is open. Turn **Network ping graph** off in the popup to stop it. **No IP addresses are shown or collected.** The stranger's IP/ISP is never available.
+- To show the message counts and shared interests, it looks at the chat **on your screen**. It does not store or send your messages.
+- It never sends messages or clicks "Next" on its own; shortcuts only press the buttons you could press yourself.
 
 ## For developers
 
 ```
 src/           the extension (load this folder unpacked)
   manifest.json   Manifest V3
-  content.js      applies the theme, shortcuts, settings-column toggle, new-message tagging
+  content.js      applies the theme, shortcuts, settings column default, new-message tagging
   themes.js       theme registry + CSS builder
   panel.js        connection boxes (draggable, minimizable)
   switcher.js     the on-page ">_" theme button
   bgfx.js         animated background
   resizer.js      pager drag-to-resize handle
+  background.js   opens the pager in its own window
+  keys.js         default settings and key combinations
   popup/          the toolbar popup
   fonts/          bundled fonts (licences in NOTICE.txt)
-tools/         build.ps1 (zip for the Web Store), contrast.js (accessibility check)
+tools/         build.ps1 (builds output/ and a zip), contrast.js (accessibility check)
 docs/PLAN.md   design notes and a log of every change (incl. how the site was reverse-engineered)
 docs/images/   README images
 ```
 
 - **Build a zip:** `powershell tools/build.ps1` creates `output/` and `dist/two-strangers-themes-<version>.zip` (both git-ignored).
 - **Contrast check:** `node tools/contrast.js src`
+- **Testing:** do not test with an AI agent or script on the live chat (the site's Terms forbid it). `docs/PLAN.md` describes a local test page with a simulated chat.
+- **Before publishing to a store:** the Terms also forbid copying the site's design or code, and using a name that looks like theirs. Ask the site for written permission first.
 - **If the site changes:** all selectors the extension relies on are in one block at the top of the shortcuts section in `src/content.js` (and the `$()` ids in `src/panel.js`). `docs/PLAN.md` lists which site ids/classes it uses and what changed in the December 2026 redesign.
 - Site CSS is overridden through CSS variables, and injected with constructable stylesheets because the site's CSP blocks `<style>` tags.
 
