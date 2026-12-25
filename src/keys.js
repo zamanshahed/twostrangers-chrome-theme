@@ -14,7 +14,6 @@
     pagerSize: "md",
     pagerW: 0, // custom width in px from dragging the pager resizer; 0 = use pagerSize preset
     showSwitcher: true,
-    sideOpen: false, // the site's docked settings column (wide windows): hidden unless toggled from the chat header
     keys: { next: "Alt+N", focus: "Alt+I", focusAlt: "/", theme: "Alt+T" }
   };
   const MODS = ["Control", "Alt", "Shift", "Meta"];

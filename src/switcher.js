@@ -67,7 +67,8 @@
 
     btn.addEventListener("click", () => { panel.hidden = !panel.hidden; if (!panel.hidden) { render(); (panel.querySelector('[aria-checked="true"]') || panel.firstElementChild).focus?.(); } });
     document.addEventListener("click", (e) => { if (!e.composedPath().includes(host)) panel.hidden = true; }, true);
-    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !panel.hidden) { panel.hidden = true; btn.focus(); e.stopPropagation(); } }, true);
+    // on window, so it runs before the site's own Esc handler on document (Esc there means "Next stranger")
+    window.addEventListener("keydown", (e) => { if (e.key === "Escape" && !panel.hidden) { panel.hidden = true; btn.focus(); e.preventDefault(); e.stopPropagation(); } }, true);
     // Positioning and z-index (above the CRT overlays) live in the shadow stylesheet: the site's CSP blocks inline styles.
     document.documentElement.appendChild(host); // not <body>: pager themes make body a containing block for fixed children
   }

@@ -47,48 +47,23 @@
 
   let settings = { ...DEFAULTS }; // declared before anything that reads it
 
-  // ---------- Settings column toggle ----------
-  // On wide windows (>= 1240px) the site docks its Settings sheet as a 336px column next to the chat. Hide it by
-  // default and add a gear button to the chat header to show/hide it (setting `sideOpen`).
+  // ---------- Settings column ----------
+  // On wide windows (>= 1240px) the site docks its Settings sheet as a column next to the chat, with its own header
+  // button (#rc-set) that remembers the choice in localStorage.ts2_side. We only make "closed" the default.
+  try { if (localStorage.getItem("ts2_side") === null) localStorage.setItem("ts2_side", "0"); } catch (e) {}
+  // In the pager the column covers the whole screen, header button included, so it needs a close button there.
+  // It lives in #rc, NOT #rc-side (the site treats a non-empty #rc-side as "docked").
   const sideSheet = new CSSStyleSheet();
   sideSheet.replaceSync(
-    "html:not([data-crx-side]) body.set-docked .rc{grid-template-columns:minmax(0,1fr) !important;}" +
-    "html:not([data-crx-side]) body.set-docked .rc-side{display:none !important;}" +
-    ".crx-side-btn{display:none;}" +
-    "body.set-docked .crx-side-btn{display:inline-flex;align-items:center;justify-content:center;}" +
-    "html[data-crx-side] .crx-side-btn{color:var(--green);}" +
-    // close (X) button for the settings column / pager overlay; lives in #rc, NOT #rc-side (the site treats a
-    // non-empty #rc-side as "docked")
     ".crx-side-x{display:none;}" +
-    "html[data-crx-side] body.set-docked .crx-side-x{display:inline-flex;align-items:center;justify-content:center;position:absolute;" +
-      "top:18px;right:22px;width:40px;height:40px;padding:0;z-index:40;cursor:pointer;border:1px solid var(--line);border-radius:10px;" +
+    'html[data-crx-theme^="pager"] body.set-docked .crx-side-x{display:inline-flex;align-items:center;justify-content:center;position:absolute;' +
+      "top:18px;right:22px;width:40px;height:40px;padding:0;z-index:40;cursor:pointer;border:1px solid var(--line);" +
       "background:var(--card);color:var(--ink);}" +
-    "html[data-crx-side] body.set-docked .crx-side-x:hover{color:var(--green);border-color:var(--green);}" +
-    "html[data-crx-side] body.set-docked .crx-side-x svg{width:20px;height:20px;}"
+    'html[data-crx-theme^="pager"] body.set-docked .crx-side-x:hover{color:var(--green);border-color:var(--green);}' +
+    ".crx-side-x svg{width:20px;height:20px;}"
   );
   document.adoptedStyleSheets = [...document.adoptedStyleSheets, sideSheet];
 
-  function syncSide() {
-    const on = !!settings.sideOpen;
-    root.toggleAttribute("data-crx-side", on);
-    const b = document.getElementById("crx-side-btn");
-    if (b) {
-      b.setAttribute("aria-pressed", String(on));
-      b.title = b.ariaLabel = on ? "Hide settings" : "Show settings";
-    }
-  }
-  function mountSideBtn() {
-    if (document.getElementById("crx-side-btn")) return;
-    const menu = document.querySelector("#rc .chat-head .menu-wrap");
-    if (!menu) return;
-    const b = document.createElement("button");
-    b.type = "button"; b.id = "crx-side-btn"; b.className = "icon-btn crx-side-btn";
-    const ic = document.querySelector("#rcmenu-set svg");
-    if (ic) b.appendChild(ic.cloneNode(true)); else b.textContent = "\u2699";
-    b.addEventListener("click", () => chrome.storage.sync.set({ sideOpen: !settings.sideOpen }));
-    menu.parentNode.insertBefore(b, menu);
-    syncSide();
-  }
   function mountSideX() {
     if (document.getElementById("crx-side-x")) return;
     const rc = document.getElementById("rc");
@@ -104,7 +79,7 @@
     path.setAttribute("fill", "none"); path.setAttribute("stroke", "currentColor");
     path.setAttribute("stroke-width", "2.4"); path.setAttribute("stroke-linecap", "round");
     svg.appendChild(path); b.appendChild(svg);
-    b.addEventListener("click", () => chrome.storage.sync.set({ sideOpen: false }));
+    b.addEventListener("click", () => document.getElementById("rc-set")?.click());
     rc.appendChild(b);
   }
 
@@ -129,16 +104,16 @@
     tagNewMsgs(ol);
   }
 
-  // Wire the header button and message watcher as soon as their elements exist (the page is still parsing at
+  // Wire the close button and message watcher as soon as their elements exist (the page is still parsing at
   // document_start), then stop observing the whole document: it would otherwise fire on every message rebuild.
   const wireWatch = new MutationObserver(() => {
-    mountSideBtn(); mountSideX(); watchMsgs();
-    if (document.getElementById("crx-side-btn") && document.getElementById("crx-side-x") && msgWatch) wireWatch.disconnect();
+    mountSideX(); watchMsgs();
+    if (document.getElementById("crx-side-x") && msgWatch) wireWatch.disconnect();
   });
   wireWatch.observe(root, { childList: true, subtree: true });
-  mountSideBtn(); mountSideX(); watchMsgs();
+  mountSideX(); watchMsgs();
 
-  const load = (s) => { settings = { ...DEFAULTS, ...s, keys: { ...DEFAULTS.keys, ...(s.keys || {}) } }; syncSide(); };
+  const load = (s) => { settings = { ...DEFAULTS, ...s, keys: { ...DEFAULTS.keys, ...(s.keys || {}) } }; };
   const WATCHED = (s) => [s.theme, s.crt, s.font, s.textScale, s.pagerSize, s.pagerW].join();
   chrome.storage.sync.get(DEFAULTS, (s) => { load(s); applyTheme(settings.theme); });
   chrome.storage.onChanged.addListener((ch) => {
@@ -149,7 +124,7 @@
   // ---------- Shortcuts & auto-focus ----------
   // All site selectors live here, so a site redeploy means editing one block.
   // (Site redesign, Dec 2026: chat moved into #rc with rc-* ids; the logged-out home is #v-out.)
-  const SEL = { next: "#rc-next", input: "#rc-text", start: "#start-btn" };
+  const SEL = { next: "#rc-next", input: "#rc-text", start: "#start-btn, #th-go" }; // logged-out and logged-in home
 
   const usable = (el) => !!el && !el.disabled && el.offsetParent !== null;
   const typing = (t) => t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
@@ -166,8 +141,8 @@
     if (usable(nextBtn)) { nextBtn.click(); return true; }
     // On the home screen the same key starts a chat (opens the rules screen).
     // usable() already requires it to be visible (offsetParent), so no separate "is the home screen showing" check.
-    const start = document.querySelector(SEL.start);
-    if (usable(start) && !dialogOpen()) { start.click(); return true; }
+    const start = [...document.querySelectorAll(SEL.start)].find(usable);
+    if (start && !dialogOpen()) { start.click(); return true; }
     return false;
   }
 

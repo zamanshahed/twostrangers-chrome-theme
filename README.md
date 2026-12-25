@@ -12,7 +12,7 @@ A free browser extension that gives **[twostrangers.bd](https://twostrangers.bd/
 - [Install (beginner guide)](#install-beginner-guide)
 - [Using it](#using-it)
 - [Keyboard shortcuts](#keyboard-shortcuts)
-- [The settings button (gear)](#the-settings-button-gear)
+- [The settings column](#the-settings-column)
 - [Themes](#themes)
 - [Look settings](#look-settings)
 - [Updating](#updating)
@@ -29,7 +29,7 @@ A free browser extension that gives **[twostrangers.bd](https://twostrangers.bd/
 - **Auto-focus:** the message box is focused for you the moment a stranger connects.
 - **Bigger emoji:** emoji-only messages show with no bubble, a bit larger.
 - **Look settings:** font style, text size, CRT screen effect, animated background, pager window size.
-- **Settings column toggle:** the site's wide-screen settings column is hidden by default, with a gear button to show it.
+- **Settings column closed by default:** the site's wide-screen settings column starts closed; its own settings button opens it.
 - **Smooth chat:** only the newest message animates, so the chat doesn't flash on every update.
 
 ![A chat in the Terminal Green theme, with the connection boxes on both sides of the chat](docs/images/chat-green.png)
@@ -105,20 +105,20 @@ All of these can be changed in the popup: click a key box, then press the combin
 
 | Action | Default key |
 |---|---|
-| Next stranger (or start a chat from the home page) | `Alt` + `N` |
+| Next stranger (press twice: the site first asks "Sure?"), or start a chat from the home page | `Alt` + `N` |
 | Focus the message box | `Alt` + `I`, or `/` |
 | Next theme | `Alt` + `T` |
 | Previous theme | `Shift` + `Alt` + `T` |
 
 Keys without `Alt` (like `/`) only work when you are not typing in a text box. Shortcuts are ignored while you use an input method (IME), such as when typing Bangla.
 
-## The settings button (gear)
+## The settings column
 
-On wide windows (1240 px or wider) the site shows its **Settings** as a column next to the chat. This extension **hides that column by default** to give the chat more room.
+On wide windows (1240 px or wider) the site can show its **Settings** as a column next to the chat. This extension makes that column **start closed**, to give the chat more room.
 
-- Click the **gear** in the chat header (next to the `⋮` menu) to show it.
-- Click the **X** in its corner, or the gear again, to hide it.
-- On narrower windows the gear does not appear. Use the `⋮` menu → **Settings** as usual.
+- Use the site's own **settings button** in the chat header to open or close it. The site remembers your choice.
+- In the Pager themes the column covers the device screen, so it gets an **X** button to close it.
+- On narrower windows use the `⋮` menu → **Settings** as usual.
 
 ## Themes
 
@@ -184,6 +184,8 @@ Your settings are kept (they are stored in your browser profile, not in the fold
 
 ## What's new
 
+- **0.8.3:** messages the site blocks look blocked again; the site's own settings button works (our extra gear is gone); `Esc` on our menus no longer reaches the site's "Next"; correct "Sent" count and interests; `Alt` + `N` also starts a chat from the logged-in home page; Pager themes no longer cover the chat on touch screens.
+- **0.8.2:** works with the website's new Bangladesh home page: in the Pager themes the scenery no longer covers the text, and the retro themes keep the drawings' round shapes.
 - **0.8.x:** emoji-only messages have no bubble and are larger; the popup says "connection boxes".
 - **0.7.9:** the details panel became four separate boxes, each minimizable and draggable, placed on both sides of the chat.
 - **0.7.8:** sent / received / total message counters for the current chat.

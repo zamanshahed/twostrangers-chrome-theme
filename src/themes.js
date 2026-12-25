@@ -109,13 +109,16 @@
       `${sel} :is(${ON_GREEN}){background-color:var(--green) !important;color:var(--on-green) !important;}` +
       `${sel} :is(${DOTS}){background:var(--green-2) !important;box-shadow:0 0 0 3px ${mix("green-2", 25)} !important;}` +
       `${sel} .msg .tick.seen{color:var(--on-green) !important;}` +
-      `${sel} .msg-me:not(.is-failed){background:var(--green) !important;}`
+      `${sel} .msg-me:not(.is-failed):not(.is-stopped){background:var(--green) !important;}`
     );
   }
 
   const retroCss = (sel, t) => {
     return `${sel}{--radius:0px;--shadow:none;--shadow-big:none;font-stretch:${t.pager ? "78%" : t.glitch ? "108%" : "92%"};}` +
     `${sel} *{border-radius:0 !important;}` +
+    // the home scenery is a drawing, not UI: keep its sun round and its sand bank curved
+    `${sel} :is(.bd-art,.scn) :is(.sun,.sunny,.sunny::after,.sun::after){border-radius:50% !important;}` +
+    `${sel} .scn .sand{border-radius:50% 50% 0 0 / 34% 22% 0 0 !important;}` +
     `${sel} body{letter-spacing:.2px;}` +
     `${sel} :is(#rc-text,#dm-text){caret-color:var(--green);caret-shape:block;}` +
     // prompt prefix goes on the text span (the site uses .msg::before for its swipe-to-reply arrow, and big-emoji messages stay clean)
@@ -166,12 +169,17 @@
       `${sel} :is(.rc-box,.rc-side){height:100% !important;max-height:100% !important;}` +
       `${sel} .rc-box{padding:10px !important;max-width:none !important;}` +
       // settings column (docked by the site on wide windows) becomes an overlay inside the pager screen
-      `${sel} .rc-side{position:absolute !important;inset:0 !important;width:auto !important;z-index:20;padding:10px !important;background:var(--bg);overflow-y:auto !important;scrollbar-width:thin;scrollbar-color:var(--green) transparent;}` +
+      `${sel} .rc-side:empty{display:none !important;}` +
+      `${sel} body.set-docked .rc-side{position:absolute !important;inset:0 !important;width:auto !important;z-index:20;padding:10px !important;background:var(--bg);overflow-y:auto !important;scrollbar-width:thin;scrollbar-color:var(--green) transparent;}` +
       // one scrollbar only: the pager body never scrolls while the chat is open
       `${sel} body.rc-open{overflow:hidden !important;}` +
       `${sel} .messages,${sel} .rc-scroll{scrollbar-width:thin;scrollbar-color:var(--green) transparent;}` +
       `${sel} .home-art{display:none !important;}` +
       `${sel} .home-inner{display:block !important;width:100% !important;max-width:none !important;padding:14px !important;border:0 !important;box-shadow:none !important;background:transparent !important;}` +
+      // the Bangladesh scenery sits at the bottom of .home-inner and is sized for the window, not the narrow screen:
+      // shrink it and reserve room so it never covers the text
+      `${sel} .home-inner:has(>.bd-art){padding-bottom:84px !important;}` +
+      `${sel} .home-inner>.bd-art{--s:72px;--x:34%;}` +
       `${sel} .screen-home .top-bar{width:100% !important;padding:8px 10px !important;}` +
       `${sel} .home-inner h1{font-size:2rem !important;}` +
       // plastic shell: just the LCD glass (recess, glare, pixel grid), no label/buttons/speaker

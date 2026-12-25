@@ -169,10 +169,12 @@
   }
 
   function interests() {
-    const el = document.querySelector("#rc-msgs .msg-it");
-    if (!el) return "";
-    const m = el.textContent.match(/like[:\s]+(.+?)(?:\.|$)/i);
-    return m ? m[1].trim().slice(0, 80) : "";
+    // only the note's <b>: the same item also holds the site's "Try: ..." starter button
+    for (const el of document.querySelectorAll("#rc-msgs .msg-it b")) {
+      const m = el.textContent.match(/like[:\s]+(.+?)(?:\.|$)/i);
+      if (m) return m[1].trim().slice(0, 80);
+    }
+    return "";
   }
 
   function saveStats() { chrome.storage.local.set({ crxStats: st.stats }); }
@@ -342,7 +344,8 @@
       else chrome.storage.sync.set({ panelOpen: !settings.panelOpen });
     });
     // Esc, or a tap outside, closes the narrow sheet
-    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && narrowOpen) { narrowOpen = false; render(); } }, true);
+    // on window + stopPropagation: the site's own Esc (on document) means "Next stranger"
+    window.addEventListener("keydown", (e) => { if (e.key === "Escape" && narrowOpen) { narrowOpen = false; render(); e.preventDefault(); e.stopPropagation(); } }, true);
     document.addEventListener("pointerdown", (e) => { if (narrowOpen && !e.composedPath().includes(host)) { narrowOpen = false; render(); } }, true);
     addEventListener("resize", () => render());
     addEventListener("online", render);
@@ -387,7 +390,7 @@
     if (layer.hidden) return;
     const pager = (document.documentElement.getAttribute("data-crx-theme") || "").startsWith("pager");
     // With the site's settings column showing (non-pager), the right edge is taken: put the compact tab left of it.
-    const sideOn = !pager && !!settings.sideOpen && document.body.classList.contains("set-docked");
+    const sideOn = !pager && document.body.classList.contains("set-docked");
     isNarrow = !roomOk(chatRect());
     layer.classList.toggle("narrow", isNarrow);
     layer.classList.toggle("side", isNarrow && sideOn);
@@ -407,9 +410,9 @@
     const t = st.connected ? now - st.connectedAt : st.endedAt ? st.endedAt - st.connectedAt : 0;
     V.time.textContent = st.connectedAt ? mmss(t) + (st.connected ? "" : " (ended)") : "-";
     V.int.textContent = interests() || "-";
-    // This chat's message counts, read from the list the site draws (it holds only the current chat; failed sends excluded).
+    // This chat's message counts, read from the list the site draws (it holds only the current chat; failed and blocked sends excluded).
     const list = $("rc-msgs");
-    const sent = list ? list.querySelectorAll(":scope > .msg-me:not(.is-failed)").length : 0;
+    const sent = list ? list.querySelectorAll(":scope > .msg-me:not(.is-failed):not(.is-stopped)").length : 0;
     const recv = list ? list.querySelectorAll(":scope > .msg-them").length : 0;
     V.sent.textContent = sent; V.recv.textContent = recv; V.total.textContent = sent + recv;
 

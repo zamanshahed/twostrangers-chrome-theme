@@ -194,3 +194,21 @@ The site already styles `.msg.is-emoji` (no background, 2.6rem), but the theme l
 ## Addendum 20 (23 Dec 2026): README/images refresh (v0.8.1)
 
 README rewritten for the current state (Glitch default, boxes, emoji, themes table with light/dark + extras, look-settings table, changelog); all screenshots regenerated from the real scripts on the local mirror (10 home themes + site default, chats with sample emoji, custom box layout, popup). Popup/switcher label renamed "connection boxes".
+
+## Addendum 21 (25 Dec 2026): new Bangladesh home page (v0.8.2)
+
+Checked the site's 24 Dec release (home scenery, account pages, apps) against the public HTML/CSS/JS. Every id and class the extension hooks still exists, and the new scenery is coloured from the theme variables. Two fixes in `themes.js`: the pager reserves room for `.home-inner>.bd-art` (it covered the footer text, because the site sizes it for the window, not the narrow screen), and retro themes keep the sun and sand bank curved despite `border-radius:0`. Verified on a local script-free render of the home page. Not verified: chat, logged-in shell, real Chrome.
+
+**Site Terms (updated 25 Dec 2026), https://twostrangers.bd/terms:**
+- Section 2: no AI agents, automation or "browser extensions that act for you" in the chat, **including for testing**. Do not test on the live chat with an agent or script. The extension must only act on a user's own key press; never add auto-next, auto-send or auto-start.
+- Section 6: no copying their design/code into another website or app, and no name or look that suggests the extension is theirs. Ask them for written permission before publishing to the Web Store.
+
+## Addendum 22 (25 Dec 2026): fixes from the in-depth test (v0.8.3)
+
+- The site now ships its own header settings button (`#rc-set`, `localStorage.ts2_side`). Our gear, `sideOpen` setting and hide rules were removed (they made that button look dead); we only default `ts2_side` to "0". The pager keeps an X that clicks `#rc-set`.
+- `.msg-me.is-stopped` (blocked by the filter) keeps the site's look and is not counted as sent.
+- `Esc` handlers of the theme menu and box sheet listen on `window` and stop the event: the site treats `Esc` on `document` as Next.
+- Interests come from `.msg-it b` only. Start button selector covers `#th-go` (logged-in home).
+- Pager `.rc-side` overlay applies only under `body.set-docked`. `desk.css` loads only for mouse devices, so on touch screens the empty column is displayed and used to cover the chat.
+- The site asks "Sure?" on Next, so `Alt+N` needs two presses. Kept as is: a single press would be acting for the user.
+- Testing recipe (no live chat): public HTML/CSS with scripts stripped, served locally with the site's CSP, a `chrome.*` stub and simulated chat DOM.
