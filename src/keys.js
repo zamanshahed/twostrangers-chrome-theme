@@ -4,9 +4,11 @@
     theme: "term-glitch", // Glitch Terminal (cyberpunk); "default" = the site's own look
     shortcutsEnabled: true,
     autoFocus: true,
+    autoCap: true,
     crt: true,
     font: "future",
     showPanel: true,
+    showQuick: true,
     panelOpen: true,
     bgFx: true,
     netPing: true,
@@ -14,6 +16,7 @@
     pagerSize: "md",
     pagerW: 0, // custom width in px from dragging the pager resizer; 0 = use pagerSize preset
     showSwitcher: true,
+    quickReplies: [],
     keys: { next: "Alt+N", focus: "Alt+I", focusAlt: "/", theme: "Alt+T" }
   };
   const MODS = ["Control", "Alt", "Shift", "Meta"];

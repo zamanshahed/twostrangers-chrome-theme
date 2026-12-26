@@ -20,6 +20,7 @@
     /* ---- boxes: one per topic, each minimizable and draggable. Positions come from a generated stylesheet (posSheet). ---- */
     .box{position:fixed;width:232px;pointer-events:auto;background:var(--card,#111);border:1px solid var(--line,#444);
       border-radius:var(--radius,10px);box-shadow:var(--shadow-big,0 8px 30px #0008);animation:crxP-in .18s cubic-bezier(.2,.9,.3,1) both}
+    .box[hidden]{display:none}
     @keyframes crxP-in{from{opacity:0;transform:translateY(6px) scale(.98)}to{opacity:1;transform:none}}
     .box.drag{box-shadow:0 12px 34px #000a,0 0 0 1px var(--green,#3f3);animation:none}
     .hd{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:6px 6px 6px 12px;cursor:grab;user-select:none;touch-action:none;
@@ -59,6 +60,37 @@
     .spark .line{fill:none;stroke:var(--green-2,#3f3);stroke-width:1.5;vector-effect:non-scaling-stroke}
     .spark .fail{stroke:var(--red,#e55);stroke-width:1.5;vector-effect:non-scaling-stroke}
     .netnote{color:var(--muted,#999);font-size:10.5px;margin-top:4px}
+    /* ---- quick replies: saved one-click lines with drag-and-drop sort ---- */
+    .qr-list{display:flex;flex-direction:column;gap:4px;max-height:210px;overflow-y:auto;margin-bottom:8px;scrollbar-width:thin;scrollbar-color:var(--line,#555) transparent}
+    .qr-list:empty{display:none}
+    .qr-empty{color:var(--muted,#999);font-size:11px;margin-bottom:8px}
+    .qr-empty[hidden]{display:none}
+    .qr-row{display:flex;align-items:center;gap:4px;border:1px solid var(--line,#444);border-radius:var(--radius,6px);
+      background:color-mix(in srgb,var(--ink,#eee) 4%,transparent);transition:border-color .14s ease,background .14s ease,opacity .14s ease}
+    .qr-row:hover{border-color:color-mix(in srgb,var(--green,#3f3) 65%,transparent)}
+    .qr-row.dragging{opacity:.42;border-style:dashed}
+    .qr-row.drop-before{box-shadow:inset 0 2px 0 0 var(--green,#3f3)}
+    .qr-row.drop-after{box-shadow:inset 0 -2px 0 0 var(--green,#3f3)}
+    .qr-row.sent{border-color:var(--green,#3f3);background:color-mix(in srgb,var(--green,#3f3) 18%,transparent)}
+    .qr-row.err{border-color:var(--red,#e55)}
+    .qr-grip{flex:none;padding:5px 2px 5px 6px;color:var(--muted,#999);cursor:grab;user-select:none;font-size:12px;line-height:1}
+    .qr-row.dragging .qr-grip{cursor:grabbing}
+    .qr-send{flex:1;min-width:0;border:0;background:transparent;color:var(--ink,#eee);font:12px/1.3 var(--font,ui-monospace,Consolas,monospace);
+      text-align:left;padding:5px 2px;cursor:pointer;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}
+    .qr-send:hover,.qr-send:focus-visible{color:var(--green-2,var(--green,#3f3));outline:none}
+    .qr-del{flex:none;width:22px;height:22px;margin-right:3px;padding:0;border:0;border-radius:var(--radius,4px);background:transparent;
+      color:var(--muted,#999);cursor:pointer;font:700 14px/1 var(--font,monospace);display:grid;place-items:center}
+    .qr-del:hover,.qr-del:focus-visible{color:var(--red,#e55);background:color-mix(in srgb,var(--red,#e55) 14%,transparent);outline:none}
+    .qr-form{display:flex;gap:4px}
+    .qr-in{flex:1;min-width:0;padding:5px 7px;border:1px solid var(--line,#555);border-radius:var(--radius,6px);
+      background:var(--soft,var(--bg,#0a0a0a));color:var(--ink,#eee);font:12px/1.3 var(--font,ui-monospace,Consolas,monospace)}
+    .qr-in:focus{outline:none;border-color:var(--green,#3f3)}
+    .qr-add{flex:none;width:28px;padding:0;border:1px solid var(--line,#555);border-radius:var(--radius,6px);background:transparent;
+      color:var(--green,#3f3);cursor:pointer;font:700 16px/1 var(--font,monospace)}
+    .qr-add:hover,.qr-add:focus-visible{border-color:var(--green,#3f3);background:color-mix(in srgb,var(--green,#3f3) 14%,transparent);outline:none}
+    .qr-msg{margin-top:5px;font-size:10.5px;color:var(--muted,#999)}
+    .qr-msg.warn{color:var(--red,#e55)}
+    .qr-msg[hidden]{display:none}
     /* Not enough room beside the chat: no floating boxes. A small edge tab opens them stacked, as a sheet. */
     .layer.narrow .tab{right:0;top:46%;width:30px;height:40px;border-right:0;border-radius:8px 0 0 8px;opacity:.9}
     .layer.narrow.side .tab{right:336px}
@@ -141,13 +173,14 @@
   let narrowOpen = false; // sheet state on narrow windows (not saved: it starts closed every time)
 
   // ---------- boxes: layout state ----------
-  // Default homes: Stranger + This chat stack in the gutter LEFT of the chat, Network + Today in the gutter RIGHT.
+  // Default homes: Stranger + This chat + Quick replies stack in the gutter LEFT of the chat, Network + Today in the gutter RIGHT.
   // A dragged box gets an explicit pos [x,y] (px, viewport); double-click its header to send it home.
   const BOXES = [
-    { id: "stranger", title: "Stranger", side: "l" },
-    { id: "chat", title: "This chat", side: "l" },
-    { id: "net", title: "Your network", side: "r" },
-    { id: "today", title: "Today", side: "r" }
+    { id: "stranger", title: "Stranger", side: "l", group: "panel" },
+    { id: "chat", title: "This chat", side: "l", group: "panel" },
+    { id: "quick", title: "Quick replies", side: "l", group: "quick" },
+    { id: "net", title: "Your network", side: "r", group: "panel" },
+    { id: "today", title: "Today", side: "r", group: "panel" }
   ];
   const BOXW = 232, GAP = 12;
   const lay = {}; BOXES.forEach((b) => { lay[b.id] = { min: false, pos: null, z: 1 }; });
@@ -307,8 +340,34 @@
     row(dl1, "Sent", "sent"); row(dl1, "Received", "recv"); row(dl1, "Total messages", "total");
     body.append(dl1);
 
-    // box: Your network (signal bars, sparkline = live ping graph, and the numbers behind it)
+    // box: Quick replies (saved lines, drag-and-drop sort, one-click send)
     body = makeBox(BOXES[2]);
+    V.qrList = document.createElement("div"); V.qrList.className = "qr-list";
+    V.qrEmpty = document.createElement("div"); V.qrEmpty.className = "qr-empty";
+    V.qrEmpty.textContent = "Save lines you type often. Click any line to send it immediately, or drag to reorder.";
+    const qrForm = document.createElement("form"); qrForm.className = "qr-form";
+    V.qrIn = document.createElement("input"); V.qrIn.className = "qr-in"; V.qrIn.type = "text";
+    V.qrIn.placeholder = "Add a quick reply\u2026"; V.qrIn.maxLength = 500;
+    V.qrIn.setAttribute("aria-label", "New quick reply");
+    const qrAdd = document.createElement("button"); qrAdd.className = "qr-add"; qrAdd.type = "submit";
+    qrAdd.textContent = "+"; qrAdd.title = qrAdd.ariaLabel = "Add quick reply";
+    qrForm.append(V.qrIn, qrAdd);
+    V.qrMsg = document.createElement("div"); V.qrMsg.className = "qr-msg"; V.qrMsg.hidden = true;
+    qrForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const text = V.qrIn.value.trim();
+      if (!text) return;
+      saveQuick([...quickList(), text]);
+      V.qrIn.value = "";
+      V.qrIn.focus();
+    });
+    V.qrIn.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") { V.qrIn.blur(); e.preventDefault(); e.stopPropagation(); }
+    });
+    body.append(V.qrList, V.qrEmpty, qrForm, V.qrMsg);
+
+    // box: Your network (signal bars, sparkline = live ping graph, and the numbers behind it)
+    body = makeBox(BOXES[3]);
     const sigrow = document.createElement("div"); sigrow.className = "sigrow";
     V.sig = document.createElement("span"); V.sig.className = "sig l0";
     for (let i = 0; i < 4; i++) V.sig.appendChild(document.createElement("i"));
@@ -328,7 +387,7 @@
     body.append(sigrow, V.spark, dlN, netNote);
 
     // box: Today
-    body = makeBox(BOXES[3]);
+    body = makeBox(BOXES[4]);
     const dl3 = document.createElement("dl");
     row(dl3, "Chats today", "today"); row(dl3, "Avg chat", "avgchat");
     const note = document.createElement("div"); note.className = "note";
@@ -362,6 +421,163 @@
   }
   function roomOk(r) { const need = BOXW + GAP + 8; return !!r && r.left >= need && innerWidth - r.right >= need; }
 
+  // ---------- quick replies: storage, drag-and-drop reorder, one-click send ----------
+  let qrDrag = null, qrMsgT = 0, lastQrJson = "";
+  const quickList = () => Array.isArray(settings.quickReplies) ? settings.quickReplies.filter((s) => typeof s === "string" && s.trim()) : [];
+
+  function saveQuick(next) {
+    const clean = next.map((s) => s.trim()).filter(Boolean);
+    settings.quickReplies = clean;
+    chrome.storage.sync.set({ quickReplies: clean });
+    renderQuick();
+    layout();
+  }
+
+  function showQrMsg(text, warn) {
+    if (!V.qrMsg) return;
+    clearTimeout(qrMsgT);
+    V.qrMsg.textContent = text;
+    V.qrMsg.classList.toggle("warn", !!warn);
+    V.qrMsg.hidden = !text;
+    if (text) qrMsgT = setTimeout(() => { V.qrMsg.hidden = true; layout(); }, 2000);
+    layout();
+  }
+
+  function findChatInput() {
+    for (const id of ["rc-text", "dm-text"]) {
+      const el = $(id);
+      if (el && !el.disabled && el.offsetParent !== null) return el;
+    }
+    return null;
+  }
+
+  function sendQuickReply(text, rowEl) {
+    const el = findChatInput();
+    if (!el) {
+      rowEl.classList.add("err");
+      setTimeout(() => rowEl.classList.remove("err"), 500);
+      showQrMsg("Connect to a stranger to send.", true);
+      return;
+    }
+    const proto = el.tagName === "TEXTAREA" ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
+    const setter = Object.getOwnPropertyDescriptor(proto, "value")?.set;
+    if (setter) setter.call(el, text); else el.value = text;
+    el.dispatchEvent(new Event("input", { bubbles: true }));
+
+    const form = el.form || el.closest("form");
+    const sendBtn = (form && form.querySelector('button[type="submit"], .send, #rc-send, #dm-send'))
+      || document.querySelector("#rc-send, #rc .send");
+    if (sendBtn && !sendBtn.disabled) sendBtn.click();
+    else if (form) {
+      if (form.requestSubmit) form.requestSubmit();
+      else form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+    } else {
+      el.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", code: "Enter", keyCode: 13, which: 13, bubbles: true, cancelable: true }));
+    }
+    rowEl.classList.add("sent");
+    setTimeout(() => rowEl.classList.remove("sent"), 450);
+    if (isNarrow && narrowOpen) { narrowOpen = false; render(); }
+    if (!el.disabled) el.focus({ preventScroll: true });
+  }
+
+  function clearDropMarks() {
+    if (!V.qrList) return;
+    V.qrList.querySelectorAll(".qr-row").forEach((r) => r.classList.remove("drop-before", "drop-after"));
+  }
+
+  function renderQuick() {
+    if (!V.qrList) return;
+    const items = quickList();
+    const json = JSON.stringify(items);
+    if (json === lastQrJson) return;
+    lastQrJson = json;
+    V.qrList.textContent = "";
+    V.qrEmpty.hidden = items.length > 0;
+    items.forEach((text, i) => {
+      const r = document.createElement("div");
+      r.className = "qr-row";
+      r.draggable = true;
+      r.dataset.idx = String(i);
+
+      const grip = document.createElement("span");
+      grip.className = "qr-grip";
+      grip.textContent = "\u283F";
+      grip.title = "Drag to reorder";
+      grip.setAttribute("aria-hidden", "true");
+
+      const send = document.createElement("button");
+      send.type = "button";
+      send.className = "qr-send";
+      send.textContent = text;
+      send.title = `${text}\n(Click to send · Drag to reorder)`;
+      send.addEventListener("click", () => sendQuickReply(text, r));
+      send.addEventListener("keydown", (e) => {
+        if (!e.altKey || (e.key !== "ArrowUp" && e.key !== "ArrowDown")) return;
+        const j = i + (e.key === "ArrowUp" ? -1 : 1);
+        if (j < 0 || j >= items.length) return;
+        e.preventDefault(); e.stopPropagation();
+        const next = [...items];
+        [next[i], next[j]] = [next[j], next[i]];
+        saveQuick(next);
+        V.qrList.querySelectorAll(".qr-send")[j]?.focus();
+      });
+
+      const del = document.createElement("button");
+      del.type = "button";
+      del.className = "qr-del";
+      del.textContent = "\u00D7";
+      del.title = del.ariaLabel = "Delete";
+      del.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const next = [...items];
+        next.splice(i, 1);
+        saveQuick(next);
+      });
+
+      r.addEventListener("dragstart", (e) => {
+        if (e.target.closest(".qr-del")) { e.preventDefault(); return; }
+        qrDrag = i;
+        r.classList.add("dragging");
+        e.dataTransfer.effectAllowed = "move";
+        e.dataTransfer.setData("text/plain", String(i));
+      });
+      r.addEventListener("dragover", (e) => {
+        if (qrDrag == null || qrDrag === i) return;
+        e.preventDefault();
+        e.dataTransfer.dropEffect = "move";
+        const rect = r.getBoundingClientRect();
+        const after = e.clientY >= rect.top + rect.height / 2;
+        clearDropMarks();
+        r.classList.add(after ? "drop-after" : "drop-before");
+      });
+      r.addEventListener("dragleave", (e) => {
+        if (!r.contains(e.relatedTarget)) r.classList.remove("drop-before", "drop-after");
+      });
+      r.addEventListener("drop", (e) => {
+        if (qrDrag == null || qrDrag === i) return;
+        e.preventDefault();
+        const rect = r.getBoundingClientRect();
+        const after = e.clientY >= rect.top + rect.height / 2;
+        const next = [...items];
+        const [moved] = next.splice(qrDrag, 1);
+        let to = after ? i + 1 : i;
+        if (qrDrag < to) to--;
+        next.splice(to, 0, moved);
+        qrDrag = null;
+        clearDropMarks();
+        saveQuick(next);
+      });
+      r.addEventListener("dragend", () => {
+        qrDrag = null;
+        r.classList.remove("dragging");
+        clearDropMarks();
+      });
+
+      r.append(grip, send, del);
+      V.qrList.append(r);
+    });
+  }
+
   // Place every box: default ones stack in their gutter (reflowing when one is minimized or moved), dragged ones sit at pos.
   function layout() {
     const r = chatRect();
@@ -370,7 +586,9 @@
       const y = { l: 14, r: 58 }; // right column starts below the "i" tab
       const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
       BOXES.forEach((d) => {
-        const L = lay[d.id], el = BOX[d.id].el;
+        const el = BOX[d.id].el;
+        if (el.hidden) return;
+        const L = lay[d.id];
         let x, yy;
         if (L.pos) { x = clamp(L.pos[0], 0, innerWidth - BOXW); yy = clamp(L.pos[1], 0, innerHeight - 34); }
         else {
@@ -386,8 +604,11 @@
   function render() {
     tickState();
     const chat = $("rc");
-    layer.hidden = !(settings.showPanel && chat && !chat.hidden);
+    const wantPanel = !!settings.showPanel;
+    const wantQuick = !!settings.showQuick;
+    layer.hidden = !((wantPanel || wantQuick) && chat && !chat.hidden);
     if (layer.hidden) return;
+    BOXES.forEach((d) => { BOX[d.id].el.hidden = d.group === "quick" ? !wantQuick : !wantPanel; });
     const pager = (document.documentElement.getAttribute("data-crx-theme") || "").startsWith("pager");
     // With the site's settings column showing (non-pager), the right edge is taken: put the compact tab left of it.
     const sideOn = !pager && document.body.classList.contains("set-docked");
@@ -437,6 +658,7 @@
   function load(s) {
     settings = { ...CRX_DEFAULTS, ...s };
     if (st.connected) { if (settings.netPing) startPing(settings); else stopPing(); }
+    if (V.qrList) renderQuick();
     if (layer) render();
   }
 

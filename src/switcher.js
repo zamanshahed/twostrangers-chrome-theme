@@ -105,6 +105,16 @@
     pn.textContent = "Connection boxes";
     pn.addEventListener("click", () => chrome.storage.sync.set({ showPanel: !state.showPanel }));
     panel.appendChild(pn);
+    const qr = document.createElement("button");
+    qr.className = "it"; qr.setAttribute("role", "switch"); qr.setAttribute("aria-checked", String(!!state.showQuick));
+    qr.textContent = "Quick replies box";
+    qr.addEventListener("click", () => chrome.storage.sync.set({ showQuick: !state.showQuick }));
+    panel.appendChild(qr);
+    const ac = document.createElement("button");
+    ac.className = "it"; ac.setAttribute("role", "switch"); ac.setAttribute("aria-checked", String(!!state.autoCap));
+    ac.textContent = "Auto-capitalize replies";
+    ac.addEventListener("click", () => chrome.storage.sync.set({ autoCap: !state.autoCap }));
+    panel.appendChild(ac);
     const np = document.createElement("button");
     np.className = "it"; np.setAttribute("role", "switch"); np.setAttribute("aria-checked", String(!!state.netPing));
     np.textContent = "Network ping graph";

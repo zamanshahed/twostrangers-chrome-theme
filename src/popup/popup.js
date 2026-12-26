@@ -1,10 +1,12 @@
 const list = document.getElementById("list");
 const sc = document.getElementById("sc");
 const af = document.getElementById("af");
+const ac = document.getElementById("ac");
 const crt = document.getElementById("crt");
 const bg = document.getElementById("bg");
 const sw = document.getElementById("sw");
 const pn = document.getElementById("pn");
+const qr = document.getElementById("qr");
 const np = document.getElementById("np");
 const fontSel = document.getElementById("font");
 const scaleSel = document.getElementById("scale");
@@ -29,10 +31,12 @@ chrome.storage.sync.get(CRX_DEFAULTS, (s) => {
   }
   sc.checked = s.shortcutsEnabled;
   af.checked = s.autoFocus;
+  ac.checked = s.autoCap;
   crt.checked = s.crt;
   bg.checked = s.bgFx;
   sw.checked = s.showSwitcher;
   pn.checked = s.showPanel;
+  qr.checked = s.showQuick;
   np.checked = s.netPing;
   fontSel.value = s.font;
   scaleSel.value = String(s.textScale);
@@ -46,12 +50,14 @@ const save = () => chrome.storage.sync.set({ keys });
 list.addEventListener("change", (e) => chrome.storage.sync.set({ theme: e.target.value }));
 sc.addEventListener("change", () => chrome.storage.sync.set({ shortcutsEnabled: sc.checked }));
 af.addEventListener("change", () => chrome.storage.sync.set({ autoFocus: af.checked }));
+ac.addEventListener("change", () => chrome.storage.sync.set({ autoCap: ac.checked }));
 crt.addEventListener("change", () => chrome.storage.sync.set({ crt: crt.checked }));
 bg.addEventListener("change", () => chrome.storage.sync.set({ bgFx: bg.checked }));
 fontSel.addEventListener("change", () => chrome.storage.sync.set({ font: fontSel.value }));
 scaleSel.addEventListener("change", () => chrome.storage.sync.set({ textScale: Number(scaleSel.value) }));
 pagerSizeSel.addEventListener("change", () => chrome.storage.sync.set({ pagerSize: pagerSizeSel.value, pagerW: 0 }));
 pn.addEventListener("change", () => chrome.storage.sync.set({ showPanel: pn.checked }));
+qr.addEventListener("change", () => chrome.storage.sync.set({ showQuick: qr.checked }));
 np.addEventListener("change", () => chrome.storage.sync.set({ netPing: np.checked }));
 sw.addEventListener("change", () => chrome.storage.sync.set({ showSwitcher: sw.checked }));
 

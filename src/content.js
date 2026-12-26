@@ -128,6 +128,7 @@
 
   const usable = (el) => !!el && !el.disabled && el.offsetParent !== null;
   const typing = (t) => t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
+  const eventTarget = (e) => (e.composedPath && e.composedPath()[0]) || e.target;
   const dialogOpen = () => !!document.querySelector("dialog[open]");
 
   function focusInput() {
@@ -159,8 +160,8 @@
     if (!c) return;
     const k = settings.keys;
     let handled = false;
-    // Plain-key bindings (no Alt) only fire when you're not typing in a field.
-    const plainOk = !typing(e.target);
+    // Plain-key bindings (no Alt) only fire when you're not typing in a field (including shadow-DOM inputs).
+    const plainOk = !typing(eventTarget(e));
     if (c === k.next && (e.altKey || plainOk)) handled = next();
     else if (c === k.focus && (e.altKey || plainOk)) handled = focusInput();
     else if (c === k.focusAlt && (e.altKey || plainOk)) handled = focusInput();
@@ -182,4 +183,25 @@
   });
   const watch = () => ready.observe(document.documentElement, { subtree: true, attributes: true, attributeFilter: ["disabled"] });
   if (document.documentElement) watch(); else document.addEventListener("DOMContentLoaded", watch);
+
+  // ---------- Auto-capitalize first letter of replies ----------
+  // Capitalizes the first letter typed or pasted into #rc-text / #dm-text, skipping URLs, IME composition, and deletions.
+  const REPLY_IDS = new Set(["rc-text", "dm-text"]);
+  function capFirst(str) {
+    if (!str || /^\s*(https?:\/\/|www\.)/i.test(str)) return str;
+    return str.replace(/^(\s*)(\p{Ll})/u, (_, ws, ch) => ws + ch.toUpperCase());
+  }
+  document.addEventListener("input", (e) => {
+    if (!settings.autoCap || e.isComposing) return;
+    if (e.inputType && e.inputType.startsWith("delete")) return;
+    const t = e.target;
+    if (!t || !REPLY_IDS.has(t.id) || typeof t.value !== "string") return;
+    const next = capFirst(t.value);
+    if (next === t.value) return;
+    const s = t.selectionStart, end = t.selectionEnd;
+    t.value = next;
+    if (s != null && end != null) {
+      try { t.setSelectionRange(s, end); } catch (err) {}
+    }
+  }, true);
 })();
