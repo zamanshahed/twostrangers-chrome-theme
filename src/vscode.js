@@ -512,6 +512,25 @@
     renderCodeBlock(botEl, sc.bot, sc.top.length + msgCount + 1);
   }
 
+  // Replace visible "stranger(s)" text with "Copilot" while VS Code theme is active.
+  function toCopilotText(str) {
+    if (!str) return str;
+    return str
+      .replace(/\b(?:a|the)\s+stranger\b/gi, "Copilot")
+      .replace(/\bstrangers?\b/gi, "Copilot");
+  }
+  function maskStrangerDom() {
+    if (document.documentElement.getAttribute("data-crx-theme") !== "vscode") return;
+    const sels = "#rc-msgs > .msg-system, #rc-msgs .rq-cap, #rc-end-h, #t-chat .th-h, #t-chat .th-anon, #t-chat #th-two p, #t-chat #th-hi";
+    document.querySelectorAll(sels).forEach((el) => {
+      const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+      let n;
+      while ((n = w.nextNode())) {
+        if (/stranger/i.test(n.nodeValue)) n.nodeValue = toCopilotText(n.nodeValue);
+      }
+    });
+  }
+
   // Wrap emojis in incoming messages (.msg-them .txt) with .crx-vsc-emo so CSS renders them as subtle
   // single-color code-toned glyphs instead of bright color emojis (VS Code theme only).
   const EMO_RE = /(\p{Extended_Pictographic}(?:\uFE0F|\uFE0E|\p{Emoji_Modifier}|\u200D\p{Extended_Pictographic})*|\p{Regional_Indicator}{2})/gu;
@@ -550,7 +569,7 @@
   function watchIncomingEmojis(list) {
     if (!list) return;
     if (!emoObs) {
-      emoObs = new MutationObserver(() => toneIncomingEmojis(list));
+      emoObs = new MutationObserver(() => { toneIncomingEmojis(list); maskStrangerDom(); });
       emoObs.observe(list, { childList: true });
     }
     toneIncomingEmojis(list);
@@ -594,7 +613,7 @@
     if (!el) {
       rowEl.classList.add("err");
       setTimeout(() => rowEl.classList.remove("err"), 500);
-      showOlMsg("Connect to a stranger to send.", true);
+      showOlMsg("Connect to Copilot to send.", true);
       return;
     }
     const proto = el.tagName === "TEXTAREA" ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
@@ -883,7 +902,7 @@
       crumbsBackBtn.hidden = false;
       backAction = () => selectFile(tpl.liveFile);
     } else if (siteTab !== "chat") {
-      crumbsBackBtn.textContent = "\u2190 Back to Strangers  \u00D7";
+      crumbsBackBtn.textContent = "\u2190 Back to Copilot  \u00D7";
       crumbsBackBtn.hidden = false;
       backAction = goBackToChat;
     } else if (dockedSet) {
@@ -912,14 +931,15 @@
     // Sync hidden .chat-head data (status, online count, country, menu/settings/friend buttons) into VS Code top title bar
     const tpl = currentTpl();
     if (rcOpen) {
-      const statusTxt = (document.getElementById("rc-status")?.textContent || "").trim();
+      const rawStatus = (document.getElementById("rc-status")?.textContent || "").trim();
+      const statusTxt = toCopilotText(rawStatus);
       const ccEl = document.getElementById("rc-cc");
       const ccTxt = ccEl && !ccEl.hidden ? ccEl.textContent.trim() : "";
       const onEl = document.getElementById("rc-online");
       const onNum = document.getElementById("rc-online-n")?.textContent?.trim() || "";
       const onTxt = onEl && !onEl.hidden && onNum ? `${onNum} online` : "";
       tbDot.hidden = false;
-      tbDot.className = "tb-dot" + (connected ? " on" : /finding|wait|search/i.test(statusTxt) ? " wait" : "");
+      tbDot.className = "tb-dot" + (connected ? " on" : /finding|wait|search/i.test(rawStatus) ? " wait" : "");
       tbTitleTxt.textContent = statusTxt || tpl.title;
       tbTitleTxt.dataset.live = "1";
       const meta = [ccTxt, onTxt].filter(Boolean).join(" \u00B7 ");
@@ -963,6 +983,7 @@
     stLn.textContent = `Ln ${startOff + total + 1}, Col 1`;
     syncLiveScaffold(true, rcOpen, total);
     if (list && rcOpen) watchIncomingEmojis(list);
+    maskStrangerDom();
 
     // Tag the last sent message (.crx-last-me) and reflect Seen/Sent in the Status Bar
     if (list && rcOpen) {
@@ -1148,7 +1169,7 @@
     // Logged-in site navigation icons in VS Code monochrome gray (matching the site's exact icon shapes)
     const NAV_DEFS = [
       {
-        id: "chat", label: "Strangers", pos: "top",
+        id: "chat", label: "Copilot", pos: "top",
         shapes: [
           { tag: "path", d: "M6.5 4h11A2.5 2.5 0 0 1 20 6.5v7a2.5 2.5 0 0 1-2.5 2.5H11l-4.5 3.8V16A2.5 2.5 0 0 1 4 13.5v-7A2.5 2.5 0 0 1 6.5 4Z" },
           { tag: "path", d: "M8.5 10h.01M12 10h.01M15.5 10h.01", sw: "2.2" }

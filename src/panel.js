@@ -391,8 +391,9 @@
     sheetEl.appendChild(vscRhd);
     qrSheetEl = document.createElement("div"); qrSheetEl.className = "qsheet";
 
-    // box: Stranger
+    // box: Stranger (shown as "Copilot" in VS Code Inspector)
     let body = makeBox(BOXES[0]);
+    V.strangerTitle = BOX.stranger.hd.querySelector("h2");
     const c = document.createElement("div"); c.className = "country";
     V.flag = document.createElement("span"); V.flag.className = "flag";
     const ct = document.createElement("div");
@@ -766,14 +767,17 @@
     if (sheetEl.hidden) { if (!qrSheetEl.hidden) layout(); return; }
     const now = Date.now();
     const cc = country();
+    if (V.strangerTitle) V.strangerTitle.textContent = vsc ? "Copilot" : "Stranger";
     // The site only shows a country when it differs from yours; otherwise (same or unknown) fall back to Bangladesh.
     V.flag.textContent = cc ? cc.flag : "\u{1F1E7}\u{1F1E9}";
     V.cname.textContent = cc ? cc.name : "Bangladesh";
-    V.csub.textContent = cc ? "Stranger's country" : "Default: same as yours, or unknown";
+    V.csub.textContent = cc ? (vsc ? "Copilot's country" : "Stranger's country") : "Default: same as yours, or unknown";
     const status = $("rc-status");
     V.status.textContent = "";
     const dot = document.createElement("span"); dot.className = "dot" + (st.connected ? " on" : "");
-    V.status.append(dot, document.createTextNode(status ? status.textContent.replace(/\.+$/, "") : "-"));
+    let statusTxt = status ? status.textContent.replace(/\.+$/, "") : "-";
+    if (vsc) statusTxt = statusTxt.replace(/\b(?:a|the)\s+stranger\b/gi, "Copilot").replace(/\bstrangers?\b/gi, "Copilot");
+    V.status.append(dot, document.createTextNode(statusTxt));
     V.typing.textContent = $("rc-typing") && !$("rc-typing").hidden ? "yes" : "no";
     const t = st.connected ? now - st.connectedAt : st.endedAt ? st.endedAt - st.connectedAt : 0;
     V.time.textContent = st.connectedAt ? mmss(t) + (st.connected ? "" : " (ended)") : "-";

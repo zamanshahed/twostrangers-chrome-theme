@@ -123,8 +123,8 @@
     return `${sel}{--radius:0px;--shadow:none;--shadow-big:none;font-stretch:${t.pager ? "78%" : t.glitch ? "108%" : "92%"};}` +
     `${sel} *{border-radius:0 !important;}` +
     // the home scenery is a drawing, not UI: keep its sun round and its sand bank curved
-    `${sel} :is(.bd-art,.scn) :is(.sun,.sunny,.sunny::after,.sun::after){border-radius:50% !important;}` +
-    `${sel} .scn .sand{border-radius:50% 50% 0 0 / 34% 22% 0 0 !important;}` +
+    `${sel} :is(.bd-art,.scn,.plc) :is(.sun,.sunny,.sunny::after,.sun::after){border-radius:50% !important;}` +
+    `${sel} :is(.scn,.plc) .sand{border-radius:50% 50% 0 0 / 34% 22% 0 0 !important;}` +
     `${sel} body{letter-spacing:.2px;}` +
     `${sel} :is(#rc-text,#dm-text){caret-color:var(--green);caret-shape:block;}` +
     // prompt prefix goes on the text span (the site uses .msg::before for its swipe-to-reply arrow, and big-emoji messages stay clean)
@@ -186,6 +186,9 @@
       // shrink it and reserve room so it never covers the text
       `${sel} .home-inner:has(>.bd-art){padding-bottom:84px !important;}` +
       `${sel} .home-inner>.bd-art{--s:72px;--x:34%;}` +
+      `${sel} #t-chat .th-card{display:block !important;padding:14px 14px 80px !important;border:0 !important;box-shadow:none !important;background:transparent !important;--s:68px !important;}` +
+      `${sel} #t-chat .th-me .av{width:38px !important;height:38px !important;}` +
+      `${sel} #t-chat .th-h{font-size:1.55rem !important;}` +
       `${sel} .screen-home .top-bar{width:100% !important;padding:8px 10px !important;}` +
       `${sel} .home-inner h1{font-size:2rem !important;}` +
       // plastic shell: just the LCD glass (recess, glare, pixel grid), no label/buttons/speaker
@@ -288,45 +291,48 @@
       `${sel} :is(.rc-box,.rc-side){height:100% !important;max-height:100% !important;}` +
       `${sel} .rc-box{max-width:none !important;padding:0 !important;background:#1e1e1e !important;gap:0 !important;}` +
       `${sel} .rc-side{background:#252526 !important;border-left:1px solid #3c3c3c !important;overflow-y:auto !important;}` +
-      `${sel} .home-art{display:none !important;}` +
-      // Starting page (#t-chat) -> authentic VS Code Welcome / Get Started page (all data & buttons preserved)
-      `${sel} #t-chat{max-width:940px !important;margin:0 auto !important;padding:34px 44px 28px !important;font-family:"Segoe UI",system-ui,-apple-system,sans-serif !important;display:grid;grid-template-columns:minmax(290px,1.15fr) minmax(260px,.95fr);grid-template-rows:auto auto auto 1fr;column-gap:52px;row-gap:14px;align-content:start;}` +
+      `${sel} .home-art,${sel} #t-chat .plc{display:none !important;}` +
+      // Starting page (#t-chat) -> authentic VS Code Welcome / Get Started page (adapted to .th-card/.th-me/.plc layout)
+      `${sel} #t-chat{max-width:940px !important;margin:0 auto !important;padding:34px 44px 28px !important;font-family:"Segoe UI",system-ui,-apple-system,sans-serif !important;display:grid !important;grid-template-columns:minmax(320px,1.15fr) minmax(260px,.95fr) !important;column-gap:52px !important;row-gap:16px !important;align-content:start !important;}` +
       `${sel} #t-chat[hidden]{display:none !important;}` +
-      `${sel} #t-chat > #th-hi{grid-column:1 / -1;margin:0 !important;font-size:30px !important;font-weight:400 !important;letter-spacing:-.01em !important;color:#cccccc !important;font-family:"Segoe UI",system-ui,sans-serif !important;}` +
-      `${sel} #t-chat > #tab-online{grid-column:1 / -1;margin:-6px 0 18px !important;font-size:14px !important;color:#858585 !important;background:none !important;border:0 !important;padding:0 !important;justify-content:flex-start !important;}` +
-      `${sel} #t-chat > #tab-online b{color:#cccccc !important;font-weight:500 !important;}` +
-      `${sel} #t-chat > .th-card{grid-column:1;background:transparent !important;border:0 !important;border-radius:0 !important;padding:0 !important;box-shadow:none !important;text-align:left !important;}` +
-      `${sel} #t-chat .th-h{margin:0 0 14px !important;font-size:16px !important;font-weight:400 !important;color:#cccccc !important;font-family:"Segoe UI",system-ui,sans-serif !important;}` +
-      `${sel} #t-chat .start-group{display:inline-flex !important;align-items:stretch !important;gap:1px !important;margin:0 0 14px !important;width:auto !important;}` +
+      `${sel} #t-chat > .th-card{grid-column:1 !important;grid-row:1 !important;display:block !important;background:transparent !important;border:0 !important;border-radius:0 !important;padding:0 !important;box-shadow:none !important;text-align:left !important;overflow:visible !important;}` +
+      `${sel} #t-chat .th-me{display:flex !important;align-items:center !important;flex-wrap:wrap !important;gap:10px !important;margin:0 0 18px !important;max-width:none !important;}` +
+      `${sel} #t-chat .th-me .av{width:28px !important;height:28px !important;font-size:12px !important;filter:grayscale(.65);opacity:.88;border-radius:4px !important;}` +
+      `${sel} #t-chat #th-hi{flex:0 1 auto !important;margin:0 !important;font-size:24px !important;font-weight:400 !important;letter-spacing:-.01em !important;color:#cccccc !important;font-family:"Segoe UI",system-ui,sans-serif !important;}` +
+      `${sel} #t-chat #tab-online{margin:0 !important;font-size:13px !important;color:#858585 !important;background:none !important;border:0 !important;padding:0 !important;}` +
+      `${sel} #t-chat #tab-online b{color:#cccccc !important;font-weight:500 !important;}` +
+      `${sel} #t-chat .th-h{margin:0 0 14px !important;font-size:16px !important;font-weight:400 !important;line-height:1.35 !important;color:#cccccc !important;font-family:"Segoe UI",system-ui,sans-serif !important;}` +
+      `${sel} #t-chat .start-group{display:inline-flex !important;align-items:stretch !important;gap:1px !important;margin:0 0 14px !important;width:auto !important;max-width:none !important;}` +
       `${sel} #t-chat #th-go{background:#0e639c !important;color:#ffffff !important;border:1px solid #1177bb !important;border-radius:2px 0 0 2px !important;padding:7px 18px !important;height:34px !important;min-height:0 !important;font-size:13px !important;font-weight:500 !important;font-family:"Segoe UI",system-ui,sans-serif !important;box-shadow:none !important;width:auto !important;}` +
       `${sel} #t-chat #th-go:hover{background:#1177bb !important;box-shadow:none !important;}` +
       `${sel} #t-chat #th-go2{background:#0e639c !important;color:#ffffff !important;border:1px solid #1177bb !important;border-radius:0 2px 2px 0 !important;width:34px !important;height:34px !important;min-height:0 !important;padding:0 !important;box-shadow:none !important;}` +
       `${sel} #t-chat #th-go2:hover{background:#1177bb !important;}` +
       `${sel} #t-chat #th-go2 svg{width:15px !important;height:15px !important;}` +
-      `${sel} #t-chat .th-anon{margin:4px 0 14px !important;padding:8px 12px !important;background:#252526 !important;border:1px solid #2e2e2f !important;border-left:3px solid #007acc !important;border-radius:2px !important;font-size:12px !important;line-height:1.45 !important;color:#9a9a9a !important;}` +
+      `${sel} #t-chat .th-anon{margin:4px 0 14px !important;padding:8px 12px !important;max-width:440px !important;background:#252526 !important;border:1px solid #2e2e2f !important;border-left:3px solid #007acc !important;border-radius:2px !important;font-size:12px !important;line-height:1.45 !important;color:#9a9a9a !important;}` +
       `${sel} #t-chat .th-anon b{color:#cccccc !important;font-weight:600 !important;}` +
-      `${sel} #t-chat .th-pick{width:100% !important;padding:8px 10px !important;margin:0 !important;background:#252526 !important;border:1px solid #2e2e2f !important;border-radius:3px !important;color:#cccccc !important;font-size:12.5px !important;text-align:left !important;}` +
+      `${sel} #t-chat .th-pick{width:100% !important;max-width:440px !important;padding:8px 10px !important;margin:0 !important;background:#252526 !important;border:1px solid #2e2e2f !important;border-radius:3px !important;color:#cccccc !important;font-size:12.5px !important;text-align:left !important;}` +
       `${sel} #t-chat .th-pick:hover{background:#2a2d2e !important;border-color:#3c3c3c !important;}` +
       `${sel} #t-chat .th-ch{color:#3794ff !important;font-weight:500 !important;}` +
-      // Right column -> VS Code Walkthrough card (#th-two)
-      `${sel} #t-chat > .th-two{grid-column:2;grid-row:3;align-self:start;background:#252526 !important;border:1px solid #2e2e2f !important;border-left:3px solid #007acc !important;border-radius:4px !important;padding:16px 18px !important;margin:0 !important;box-shadow:none !important;font-size:12.5px !important;line-height:1.55 !important;color:#9a9a9a !important;}` +
+      // Right column -> VS Code Walkthrough card (#th-two) aligned at top beside Start
+      `${sel} #t-chat > .th-two{grid-column:2 !important;grid-row:1 !important;align-self:start !important;margin-top:46px !important;display:block !important;background:#252526 !important;border:1px solid #2e2e2f !important;border-left:3px solid #007acc !important;border-radius:4px !important;padding:16px 18px !important;box-shadow:none !important;font-size:12.5px !important;line-height:1.55 !important;color:#9a9a9a !important;}` +
       `${sel} #t-chat > .th-two::before{content:"Walkthroughs";display:block;font-size:14px;font-weight:500;color:#cccccc;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #333333;}` +
       `${sel} #t-chat > .th-two b{color:#cccccc !important;font-weight:600 !important;}` +
-      `${sel} #t-chat #th-two-ok{margin-top:10px !important;background:#3a3d41 !important;color:#ffffff !important;border:1px solid #45494e !important;border-radius:2px !important;padding:4px 12px !important;font-size:12px !important;}` +
+      `${sel} #t-chat #th-two-ok{margin-top:12px !important;background:#3a3d41 !important;color:#ffffff !important;border:1px solid #45494e !important;border-radius:2px !important;padding:4px 12px !important;height:28px !important;min-height:0 !important;font-size:12px !important;}` +
       `${sel} #t-chat #th-two-ok:hover{background:#45494e !important;}` +
-      // Recent / Your friends (#th-fr) styled like VS Code Welcome Recent items
-      `${sel} #t-chat > .th-fr{grid-column:1 / -1;margin-top:14px !important;padding-top:16px !important;border-top:1px solid #2b2b2b !important;}` +
-      `${sel} #t-chat .th-fr-h{margin-bottom:10px !important;}` +
+      // Recent / Your friends (#th-fr, works whether inside .th-card or direct child of #t-chat)
+      `${sel} #t-chat .th-fr{grid-column:1 / -1 !important;max-width:none !important;margin-top:20px !important;padding-top:16px !important;border-top:1px solid #2b2b2b !important;}` +
+      `${sel} #t-chat .th-fr-h{margin:0 0 10px !important;}` +
       `${sel} #t-chat .th-fr-h .sec-h{font-size:15px !important;font-weight:400 !important;color:#cccccc !important;font-family:"Segoe UI",system-ui,sans-serif !important;}` +
       `${sel} #t-chat #th-all{color:#3794ff !important;font-size:12.5px !important;}` +
-      `${sel} #t-chat .th-list{display:flex !important;flex-wrap:wrap !important;gap:8px !important;}` +
-      `${sel} #t-chat .th-list > li{background:#252526 !important;border:1px solid #2e2e2f !important;border-radius:3px !important;padding:6px 12px !important;}` +
+      `${sel} #t-chat .th-list{display:flex !important;flex-direction:row !important;flex-wrap:wrap !important;gap:8px !important;padding:0 !important;}` +
+      `${sel} #t-chat .th-list > li{background:#252526 !important;border:1px solid #2e2e2f !important;border-radius:3px !important;padding:0 !important;}` +
       `${sel} #t-chat .th-list > li:hover{background:#2a2d2e !important;border-color:#007acc !important;}` +
-      `${sel} #t-chat .th-list :is(.av,img,svg){width:24px !important;height:24px !important;filter:saturate(.65);}` +
+      `${sel} #t-chat .th-list .th-f{width:auto !important;display:inline-flex !important;flex-direction:row !important;align-items:center !important;gap:8px !important;padding:6px 12px !important;font-size:12.5px !important;color:#cccccc !important;}` +
+      `${sel} #t-chat .th-list :is(.av,img,svg){width:22px !important;height:22px !important;filter:saturate(.65);}` +
       `${sel} #in-foot{max-width:940px !important;margin:12px auto 0 !important;padding:12px 44px 20px !important;border-top:1px solid #2b2b2b !important;font-size:11.5px !important;color:#6e6e6e !important;text-align:left !important;}` +
       `${sel} #in-foot a{color:#858585 !important;}` +
       `${sel} #in-foot a:hover{color:#3794ff !important;}` +
-      `@media (max-width:860px){${sel} #t-chat{grid-template-columns:1fr !important;padding:20px !important;}${sel} #t-chat > .th-two{grid-column:1 !important;grid-row:auto !important;}}` +
+      `@media (max-width:860px){${sel} #t-chat{grid-template-columns:1fr !important;padding:20px !important;}${sel} #t-chat > .th-two{grid-column:1 !important;grid-row:auto !important;margin-top:8px !important;}}` +
       // Hide .chat-head visually in VS Code (all its data is shown in the VS Code top title bar),
       // while keeping #rc-menu-list visible when opened from the title bar "..." button.
       `${sel} #rc .chat-head{height:0 !important;min-height:0 !important;padding:0 !important;margin:0 !important;border:0 !important;background:transparent !important;box-shadow:none !important;overflow:visible !important;}` +
