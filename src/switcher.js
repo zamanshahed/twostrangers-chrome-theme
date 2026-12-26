@@ -40,11 +40,53 @@
     }
     hr{border:0;border-top:1px solid #333;margin:6px 0}
     .hint{margin:6px;color:#8fa69a;font-size:11px}
+    .foot{margin:6px 6px 2px;padding-top:6px;border-top:1px solid #333;color:#8fa69a;font-size:11px;display:flex;align-items:center;justify-content:space-between;gap:6px}
+    .foot a{color:#33ff66;text-decoration:none}
+    .foot a:hover{text-decoration:underline}
+    /* Graceful on-page credit footer (shown across all non-VS Code themes; VS Code embeds it in its Status Bar) */
+    .page-foot{position:fixed;z-index:2147483645;right:14px;bottom:8px;display:inline-flex;align-items:center;gap:6px;
+      padding:3px 10px;border-radius:999px;background:color-mix(in srgb,var(--card,#0d1210) 84%,transparent);
+      border:1px solid color-mix(in srgb,var(--line,#3c4a43) 75%,transparent);color:var(--muted,#8fa69a);
+      font:11px/1.3 "Segoe UI",system-ui,sans-serif;opacity:.72;transition:opacity .18s ease,border-color .18s ease;
+      backdrop-filter:blur(4px)}
+    .page-foot:hover{opacity:1;border-color:color-mix(in srgb,var(--green,#33ff66) 55%,transparent)}
+    .page-foot a{color:var(--ink,#e8f2ec);text-decoration:none;font-weight:600}
+    .page-foot a:hover{color:var(--green,#33ff66);text-decoration:underline}
+    .page-foot .pf-star{color:var(--green,#33ff66)}
+    :host-context(html[data-crx-theme="vscode"]) .page-foot{display:none}
+    @media (max-width:700px){.page-foot{display:none}}
+    /* Graceful one-time GitHub star prompt (shown once after 5 min of active usage) */
+    .star-toast{position:fixed;z-index:2147483647;right:18px;bottom:34px;width:300px;max-width:calc(100vw - 28px);
+      background:#181c1a;color:#e8f2ec;border:1px solid #3c4a43;border-left:3px solid #33ff66;border-radius:6px;
+      padding:12px 14px;box-shadow:0 10px 30px #000a;animation:crxSw-in .2s ease both;font:12.5px/1.45 "Segoe UI",system-ui,sans-serif}
+    .star-toast[hidden]{display:none}
+    .star-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px;font-weight:700;font-size:13px}
+    .star-x{border:0;background:none;color:#8fa69a;cursor:pointer;font-size:16px;line-height:1;padding:2px 4px;border-radius:3px}
+    .star-x:hover{color:#fff;background:#ffffff18}
+    .star-p{margin:0 0 10px;color:#b8c7bf;font-size:12px}
+    .star-act{display:flex;align-items:center;gap:8px}
+    .star-go{display:inline-flex;align-items:center;gap:5px;padding:5px 11px;border-radius:4px;background:#33ff66;color:#08160c;
+      text-decoration:none;font-weight:700;font-size:12px}
+    .star-go:hover{filter:brightness(1.08)}
+    .star-later{border:1px solid #3c4a43;background:transparent;color:#b8c7bf;padding:5px 10px;border-radius:4px;cursor:pointer;font:inherit;font-size:12px}
+    .star-later:hover{color:#fff;border-color:#6a7d73}
+    :host-context(html[data-crx-theme="vscode"]) .foot a{color:#3794ff}
+    :host-context(html[data-crx-theme="vscode"]) .star-toast{background:#252526;color:#cccccc;border-color:#454545;border-left-color:#007acc;border-radius:3px}
+    :host-context(html[data-crx-theme="vscode"]) .star-p{color:#9a9a9a}
+    :host-context(html[data-crx-theme="vscode"]) .star-go{background:#0e639c;color:#ffffff;border-radius:2px}
+    :host-context(html[data-crx-theme="vscode"]) .star-later{border-color:#3c3c3c;color:#cccccc;border-radius:2px}
+    :host-context(html[data-crx-theme="vscode"]) .btn{left:7px;bottom:126px;width:34px;height:34px;border-radius:4px;background:#252526;color:#3794ff;border-color:#3c3c3c;box-shadow:none}
+    :host-context(html[data-crx-theme="vscode"]) .btn:hover{box-shadow:none;background:#37373d;color:#ffffff;outline:1px solid #007acc}
+    :host-context(html[data-crx-theme="vscode"]) .panel{left:54px;bottom:30px;background:#252526;color:#cccccc;border-color:#3c3c3c;border-radius:4px}
+    :host-context(html[data-crx-theme="vscode"]) .it[aria-checked="true"]{background:#094771}
+    :host-context(html[data-crx-theme="vscode"]) .it[aria-checked="true"]::after{color:#3794ff}
   `;
   const sheet = new CSSStyleSheet();
   sheet.replaceSync(CSS);
 
-  let host, root, btn, panel, state = { ...CRX_DEFAULTS };
+  const REPO_URL = "https://github.com/zamanshahed/twostrangers-chrome-theme";
+  const AUTHOR_URL = "https://github.com/zamanshahed";
+  let host, root, btn, panel, starToast, state = { ...CRX_DEFAULTS };
 
   function build() {
     host = document.createElement("div");
@@ -64,6 +106,46 @@
     panel.setAttribute("role", "radiogroup");
     panel.setAttribute("aria-label", "Themes");
     root.append(btn, panel);
+
+    // Graceful one-time GitHub star prompt (shown once after 5 minutes of active usage)
+    starToast = document.createElement("aside");
+    starToast.className = "star-toast";
+    starToast.hidden = true;
+    starToast.setAttribute("role", "status");
+    const stHd = document.createElement("div"); stHd.className = "star-hd";
+    const stTitle = document.createElement("span"); stTitle.textContent = "Enjoying Two Strangers Themes?";
+    const stX = document.createElement("button"); stX.type = "button"; stX.className = "star-x";
+    stX.textContent = "\u00D7"; stX.title = stX.ariaLabel = "Dismiss";
+    stHd.append(stTitle, stX);
+    const stP = document.createElement("p"); stP.className = "star-p";
+    stP.textContent = "If this extension made your experience nicer, a quick star on GitHub really helps this free open-source project grow. Thank you!";
+    const stAct = document.createElement("div"); stAct.className = "star-act";
+    const stGo = document.createElement("a"); stGo.className = "star-go";
+    stGo.href = REPO_URL; stGo.target = "_blank"; stGo.rel = "noopener noreferrer";
+    stGo.textContent = "\u2605 Star on GitHub";
+    const stLater = document.createElement("button"); stLater.type = "button"; stLater.className = "star-later";
+    stLater.textContent = "Maybe later";
+    const dismissStar = () => { starToast.hidden = true; };
+    stX.addEventListener("click", dismissStar);
+    stLater.addEventListener("click", dismissStar);
+    stGo.addEventListener("click", dismissStar);
+    stAct.append(stGo, stLater);
+    starToast.append(stHd, stP, stAct);
+    root.appendChild(starToast);
+
+    // Graceful on-page footer pill (visible across all non-VS Code themes; VS Code shows it in its Status Bar)
+    const pageFoot = document.createElement("footer");
+    pageFoot.className = "page-foot";
+    pageFoot.setAttribute("aria-label", "Extension credit");
+    const pfAuthor = document.createElement("a");
+    pfAuthor.href = AUTHOR_URL; pfAuthor.target = "_blank"; pfAuthor.rel = "noopener noreferrer";
+    pfAuthor.textContent = "zamanshahed";
+    const pfStar = document.createElement("a");
+    pfStar.className = "pf-star";
+    pfStar.href = REPO_URL; pfStar.target = "_blank"; pfStar.rel = "noopener noreferrer";
+    pfStar.textContent = "\u2605 Star on GitHub";
+    pageFoot.append(document.createTextNode("Theme by "), pfAuthor, document.createTextNode(" \u00B7 "), pfStar);
+    root.appendChild(pageFoot);
 
     btn.addEventListener("click", () => { panel.hidden = !panel.hidden; if (!panel.hidden) { render(); (panel.querySelector('[aria-checked="true"]') || panel.firstElementChild).focus?.(); } });
     document.addEventListener("click", (e) => { if (!e.composedPath().includes(host)) panel.hidden = true; }, true);
@@ -147,10 +229,61 @@
       });
       panel.appendChild(openWin);
     }
+    if (CRX_THEMES[state.theme] && CRX_THEMES[state.theme].vscode) {
+      const TPLS = { react: "React.js component", html: "HTML file" };
+      const vt = document.createElement("button");
+      vt.className = "it";
+      vt.textContent = `VS Code (Beta) layout: ${TPLS[state.vscodeTemplate] || TPLS.react} (click to switch)`;
+      vt.addEventListener("click", () => chrome.storage.sync.set({ vscodeTemplate: (state.vscodeTemplate || "react") === "react" ? "html" : "react" }));
+      panel.appendChild(vt);
+      const vs = document.createElement("button");
+      vs.className = "it"; vs.setAttribute("role", "switch"); vs.setAttribute("aria-checked", String(state.vscodeSidebar !== false));
+      vs.textContent = "VS Code (Beta) Explorer sidebar";
+      vs.addEventListener("click", () => chrome.storage.sync.set({ vscodeSidebar: state.vscodeSidebar === false }));
+      panel.appendChild(vs);
+    }
     const hint = document.createElement("div");
     hint.className = "hint";
     hint.textContent = `${state.keys.theme || "Alt+T"} next theme · Shift = previous`;
     panel.appendChild(hint);
+    const foot = document.createElement("div");
+    foot.className = "foot";
+    const bySpan = document.createElement("span");
+    bySpan.append(document.createTextNode("By "));
+    const authorA = document.createElement("a");
+    authorA.href = AUTHOR_URL; authorA.target = "_blank"; authorA.rel = "noopener noreferrer";
+    authorA.textContent = "zamanshahed";
+    bySpan.appendChild(authorA);
+    const repoA = document.createElement("a");
+    repoA.href = REPO_URL; repoA.target = "_blank"; repoA.rel = "noopener noreferrer";
+    repoA.textContent = "\u2605 GitHub";
+    foot.append(bySpan, repoA);
+    panel.appendChild(foot);
+  }
+
+  // Track active foreground usage in chrome.storage.local; show the star prompt once at 5 minutes (300s).
+  function startStarTimer() {
+    const GOAL = 300, STEP = 10;
+    chrome.storage.local.get({ crxStarPrompt: { secs: 0, shown: false } }, (r) => {
+      const st = r.crxStarPrompt || { secs: 0, shown: false };
+      if (st.shown) return;
+      const timer = setInterval(() => {
+        if (document.hidden) return;
+        chrome.storage.local.get({ crxStarPrompt: { secs: 0, shown: false } }, (cur) => {
+          const d = cur.crxStarPrompt || { secs: 0, shown: false };
+          if (d.shown) { clearInterval(timer); return; }
+          d.secs = (d.secs || 0) + STEP;
+          if (d.secs >= GOAL) {
+            d.shown = true;
+            clearInterval(timer);
+            chrome.storage.local.set({ crxStarPrompt: d });
+            if (starToast) starToast.hidden = false;
+          } else {
+            chrome.storage.local.set({ crxStarPrompt: d });
+          }
+        });
+      }, STEP * 1000);
+    });
   }
 
   function sync(s) {
@@ -161,6 +294,7 @@
 
   function start() {
     build();
+    startStarTimer();
     chrome.storage.sync.get(CRX_DEFAULTS, sync);
     chrome.storage.onChanged.addListener(() => chrome.storage.sync.get(CRX_DEFAULTS, sync));
   }

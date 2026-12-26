@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Two Strangers Themes",
-  "version": "0.9.0",
-  "description": "Themes (incl. retro terminal dark/light) and keyboard shortcuts for twostrangers.bd.",
+  "version": "0.10.0",
+  "description": "Themes (incl. retro terminal, pager, and VS Code IDE disguise) and keyboard shortcuts for twostrangers.bd.",
   "permissions": [
     "storage"
   ],
@@ -33,7 +33,8 @@
         "switcher.js",
         "panel.js",
         "bgfx.js",
-        "resizer.js"
+        "resizer.js",
+        "vscode.js"
       ],
       "run_at": "document_start",
       "css": [

@@ -84,6 +84,12 @@
       vars: { bg: "#f1ecd9", dots: "#e0d9bd", card: "#faf6e6", "card-glass": "rgba(250,246,230,.9)", soft: "#ece6cf",
         ink: "#1d2a1d", muted: "#5b6a55", line: "#b9b394", green: "#1d4d2b", "green-2": "#276339",
         "green-dark": "#143a20", "on-green": "#f1ecd9", red: "#a32020", "brand-red": "#a32020", "red-soft": "#f3dcd3" }
+    },
+    vscode: {
+      label: "VS Code (Dark+) [Beta]", group: "IDE / Stealth", scheme: "dark", vscode: true,
+      vars: { bg: "#1e1e1e", dots: "#252526", card: "#252526", "card-glass": "rgba(37,37,38,.95)", soft: "#1b1b1c",
+        ink: "#d4d4d4", muted: "#9a9a9a", line: "#3c3c3c", green: "#3794ff", "green-2": "#58a6ff",
+        "green-dark": "#007acc", "on-green": "#061526", red: "#f48771", "brand-red": "#f48771", "red-soft": "rgba(244,135,113,.14)" }
     }
   };
 
@@ -245,6 +251,219 @@
     return css;
   }
 
+  // VS Code Dark+ IDE skin: frames the page inside the editor viewport (chrome lives in vscode.js shadow DOM),
+  // turns the chat message list into a line-numbered code file (React.js component or HTML file template),
+  // styles your messages as code you're writing, and styles incoming messages as inline AI code completion suggestions.
+  const vscodeCss = (sel, t, opts) => {
+    const tpl = (opts && opts.vscodeTemplate) === "html" ? "html" : "react";
+    const codeFont = 'Consolas, "Cascadia Code", "Cascadia Mono", "CRX Bangla", "TS Bengali", ui-monospace, monospace';
+    const meBefore = tpl === "html" ? "    <roulet>" : "      <Roulet>";
+    const meAfter = tpl === "html" ? "</roulet>" : "</Roulet>";
+    const meColor = "#d4d4d4";
+    const mePreColor = "#dcdcaa";
+    const themBefore = tpl === "html" ? "    <copilot>" : "      <Copilot>";
+    const themAfter = tpl === "html" ? "</copilot>" : "</Copilot>";
+    const themTagColor = "#4ec9b0";
+    const sysBefore = tpl === "html" ? "    <!-- " : "      // ";
+    const startLn = tpl === "html" ? 9 : 8;
+
+    return (
+      `${sel}{--radius:2px;--shadow:none;--shadow-big:0 4px 16px rgba(0,0,0,.45);--vsc-side-w:220px;--vsc-rside-w:0px;background:#1e1e1e !important;overflow:hidden !important;}` +
+      `${sel}[data-crx-vsc-side="0"]{--vsc-side-w:0px;}` +
+      `${sel}[data-crx-vsc-rside="1"]{--vsc-rside-w:248px;}` +
+      `${sel} body{position:fixed !important;top:92px !important;left:calc(48px + var(--vsc-side-w)) !important;right:var(--vsc-rside-w) !important;bottom:22px !important;` +
+      `width:auto !important;height:auto !important;min-height:0 !important;margin:0 !important;overflow-x:hidden !important;overflow-y:auto !important;` +
+      `background:#1e1e1e !important;contain:layout;font-family:${codeFont};scrollbar-width:thin;scrollbar-color:#424242 #1e1e1e;}` +
+      `${sel} body.rc-open{overflow:hidden !important;}` +
+      `@media (max-width:960px){${sel} body{left:48px !important;}}` +
+      `@media (max-width:760px){${sel} body{right:0 !important;}}` +
+      `@media (max-width:640px){${sel} body{left:0 !important;}}` +
+      // Fit site screens inside editor viewport & hide logged-in left nav rail (moved into VS Code Activity Bar)
+      `${sel} #v-in > .nav{display:none !important;}` +
+      `${sel} #v-in{grid-template-columns:minmax(0,1fr) !important;padding-left:0 !important;}` +
+      `${sel} #v-in > .pane{margin-left:0 !important;width:100% !important;max-width:none !important;}` +
+      `${sel} :is(.screen,.screen-home,.gate-inner,.screen-banned){min-height:100% !important;background:#1e1e1e !important;}` +
+      `${sel} .screen-chat{height:100% !important;max-width:none !important;min-height:0 !important;}` +
+      `${sel} .rc{inset:0 !important;left:0 !important;height:100% !important;transform:none !important;background:#1e1e1e !important;}` +
+      `${sel} :is(.rc-box,.rc-side){height:100% !important;max-height:100% !important;}` +
+      `${sel} .rc-box{max-width:none !important;padding:0 !important;background:#1e1e1e !important;gap:0 !important;}` +
+      `${sel} .rc-side{background:#252526 !important;border-left:1px solid #3c3c3c !important;overflow-y:auto !important;}` +
+      `${sel} .home-art{display:none !important;}` +
+      // Starting page (#t-chat) -> authentic VS Code Welcome / Get Started page (all data & buttons preserved)
+      `${sel} #t-chat{max-width:940px !important;margin:0 auto !important;padding:34px 44px 28px !important;font-family:"Segoe UI",system-ui,-apple-system,sans-serif !important;display:grid;grid-template-columns:minmax(290px,1.15fr) minmax(260px,.95fr);grid-template-rows:auto auto auto 1fr;column-gap:52px;row-gap:14px;align-content:start;}` +
+      `${sel} #t-chat[hidden]{display:none !important;}` +
+      `${sel} #t-chat > #th-hi{grid-column:1 / -1;margin:0 !important;font-size:30px !important;font-weight:400 !important;letter-spacing:-.01em !important;color:#cccccc !important;font-family:"Segoe UI",system-ui,sans-serif !important;}` +
+      `${sel} #t-chat > #tab-online{grid-column:1 / -1;margin:-6px 0 18px !important;font-size:14px !important;color:#858585 !important;background:none !important;border:0 !important;padding:0 !important;justify-content:flex-start !important;}` +
+      `${sel} #t-chat > #tab-online b{color:#cccccc !important;font-weight:500 !important;}` +
+      `${sel} #t-chat > .th-card{grid-column:1;background:transparent !important;border:0 !important;border-radius:0 !important;padding:0 !important;box-shadow:none !important;text-align:left !important;}` +
+      `${sel} #t-chat .th-h{margin:0 0 14px !important;font-size:16px !important;font-weight:400 !important;color:#cccccc !important;font-family:"Segoe UI",system-ui,sans-serif !important;}` +
+      `${sel} #t-chat .start-group{display:inline-flex !important;align-items:stretch !important;gap:1px !important;margin:0 0 14px !important;width:auto !important;}` +
+      `${sel} #t-chat #th-go{background:#0e639c !important;color:#ffffff !important;border:1px solid #1177bb !important;border-radius:2px 0 0 2px !important;padding:7px 18px !important;height:34px !important;min-height:0 !important;font-size:13px !important;font-weight:500 !important;font-family:"Segoe UI",system-ui,sans-serif !important;box-shadow:none !important;width:auto !important;}` +
+      `${sel} #t-chat #th-go:hover{background:#1177bb !important;box-shadow:none !important;}` +
+      `${sel} #t-chat #th-go2{background:#0e639c !important;color:#ffffff !important;border:1px solid #1177bb !important;border-radius:0 2px 2px 0 !important;width:34px !important;height:34px !important;min-height:0 !important;padding:0 !important;box-shadow:none !important;}` +
+      `${sel} #t-chat #th-go2:hover{background:#1177bb !important;}` +
+      `${sel} #t-chat #th-go2 svg{width:15px !important;height:15px !important;}` +
+      `${sel} #t-chat .th-anon{margin:4px 0 14px !important;padding:8px 12px !important;background:#252526 !important;border:1px solid #2e2e2f !important;border-left:3px solid #007acc !important;border-radius:2px !important;font-size:12px !important;line-height:1.45 !important;color:#9a9a9a !important;}` +
+      `${sel} #t-chat .th-anon b{color:#cccccc !important;font-weight:600 !important;}` +
+      `${sel} #t-chat .th-pick{width:100% !important;padding:8px 10px !important;margin:0 !important;background:#252526 !important;border:1px solid #2e2e2f !important;border-radius:3px !important;color:#cccccc !important;font-size:12.5px !important;text-align:left !important;}` +
+      `${sel} #t-chat .th-pick:hover{background:#2a2d2e !important;border-color:#3c3c3c !important;}` +
+      `${sel} #t-chat .th-ch{color:#3794ff !important;font-weight:500 !important;}` +
+      // Right column -> VS Code Walkthrough card (#th-two)
+      `${sel} #t-chat > .th-two{grid-column:2;grid-row:3;align-self:start;background:#252526 !important;border:1px solid #2e2e2f !important;border-left:3px solid #007acc !important;border-radius:4px !important;padding:16px 18px !important;margin:0 !important;box-shadow:none !important;font-size:12.5px !important;line-height:1.55 !important;color:#9a9a9a !important;}` +
+      `${sel} #t-chat > .th-two::before{content:"Walkthroughs";display:block;font-size:14px;font-weight:500;color:#cccccc;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #333333;}` +
+      `${sel} #t-chat > .th-two b{color:#cccccc !important;font-weight:600 !important;}` +
+      `${sel} #t-chat #th-two-ok{margin-top:10px !important;background:#3a3d41 !important;color:#ffffff !important;border:1px solid #45494e !important;border-radius:2px !important;padding:4px 12px !important;font-size:12px !important;}` +
+      `${sel} #t-chat #th-two-ok:hover{background:#45494e !important;}` +
+      // Recent / Your friends (#th-fr) styled like VS Code Welcome Recent items
+      `${sel} #t-chat > .th-fr{grid-column:1 / -1;margin-top:14px !important;padding-top:16px !important;border-top:1px solid #2b2b2b !important;}` +
+      `${sel} #t-chat .th-fr-h{margin-bottom:10px !important;}` +
+      `${sel} #t-chat .th-fr-h .sec-h{font-size:15px !important;font-weight:400 !important;color:#cccccc !important;font-family:"Segoe UI",system-ui,sans-serif !important;}` +
+      `${sel} #t-chat #th-all{color:#3794ff !important;font-size:12.5px !important;}` +
+      `${sel} #t-chat .th-list{display:flex !important;flex-wrap:wrap !important;gap:8px !important;}` +
+      `${sel} #t-chat .th-list > li{background:#252526 !important;border:1px solid #2e2e2f !important;border-radius:3px !important;padding:6px 12px !important;}` +
+      `${sel} #t-chat .th-list > li:hover{background:#2a2d2e !important;border-color:#007acc !important;}` +
+      `${sel} #t-chat .th-list :is(.av,img,svg){width:24px !important;height:24px !important;filter:saturate(.65);}` +
+      `${sel} #in-foot{max-width:940px !important;margin:12px auto 0 !important;padding:12px 44px 20px !important;border-top:1px solid #2b2b2b !important;font-size:11.5px !important;color:#6e6e6e !important;text-align:left !important;}` +
+      `${sel} #in-foot a{color:#858585 !important;}` +
+      `${sel} #in-foot a:hover{color:#3794ff !important;}` +
+      `@media (max-width:860px){${sel} #t-chat{grid-template-columns:1fr !important;padding:20px !important;}${sel} #t-chat > .th-two{grid-column:1 !important;grid-row:auto !important;}}` +
+      // Hide .chat-head visually in VS Code (all its data is shown in the VS Code top title bar),
+      // while keeping #rc-menu-list visible when opened from the title bar "..." button.
+      `${sel} #rc .chat-head{height:0 !important;min-height:0 !important;padding:0 !important;margin:0 !important;border:0 !important;background:transparent !important;box-shadow:none !important;overflow:visible !important;}` +
+      `${sel} #rc .chat-head > :is(.logo,.head-text),${sel} #rc .chat-head :is(#fr-ring,#fr-tip,#rc-set,#rc-menu){display:none !important;}` +
+      `${sel} #rc .chat-head .menu-wrap{position:absolute !important;top:6px !important;right:12px !important;z-index:50 !important;}` +
+      // Syntax-highlighted Prettier code header & footer injected by vscode.js (#crx-vsc-top / #crx-vsc-bot)
+      `.crx-vsc-code{display:none;}` +
+      `${sel} .crx-vsc-code{display:block;font-family:${codeFont} !important;font-size:13.5px !important;line-height:1.65 !important;color:#d4d4d4;padding:0 18px 0 0;user-select:none;}` +
+      `${sel} .crx-vsc-code[hidden]{display:none !important;}` +
+      `${sel} #crx-vsc-top{padding-top:10px;}` +
+      `${sel} #crx-vsc-bot{padding-bottom:10px;}` +
+      `${sel} .vsc-ln-row{display:flex;white-space:pre;}` +
+      `${sel} .vsc-ln-row:hover{background:#ffffff06;}` +
+      `${sel} .vsc-ln-num{width:56px;padding-right:18px;text-align:right;color:#858585;font-size:12px;flex:none;}` +
+      `${sel} .vsc-ln-code{flex:1;min-width:0;}` +
+      `${sel} .vsc-kw{color:#569cd6;}` +
+      `${sel} .vsc-ctrl{color:#c586c0;}` +
+      `${sel} .vsc-fn{color:#dcdcaa;}` +
+      `${sel} .vsc-ty{color:#4ec9b0;}` +
+      `${sel} .vsc-var{color:#9cdcfe;}` +
+      `${sel} .vsc-str{color:#ce9178;}` +
+      `${sel} .vsc-punc{color:#808080;}` +
+      `${sel} .vsc-b1{color:#ffd700;}` +
+      `${sel} .vsc-b2{color:#da70d6;}` +
+      `${sel} .vsc-b3{color:#179fff;}` +
+      `${sel} .vsc-cm{color:#6a9955;font-style:italic;}` +
+      // Code editor message stream with line-number gutter
+      `${sel} #rc-msgs,${sel} .messages,${sel} .rc-scroll{background:#1e1e1e !important;scrollbar-width:thin;scrollbar-color:#424242 #1e1e1e;}` +
+      `${sel} #rc-msgs{position:relative;padding:2px 18px 2px 64px !important;gap:1px !important;counter-reset:vsc-ln ${startLn};font-family:${codeFont} !important;font-size:13.5px !important;line-height:1.65 !important;}` +
+      // Gutter line + per-message line number
+      `${sel} #rc-msgs > .msg{position:relative;align-self:stretch !important;max-width:none !important;width:100% !important;margin:0 !important;padding:2px 10px !important;border-radius:0 !important;border:0 !important;box-shadow:none !important;counter-increment:vsc-ln;text-align:left !important;}` +
+      `${sel} #rc-msgs > .msg::after{content:counter(vsc-ln);position:absolute;left:-56px;top:2px;width:42px;text-align:right;color:#858585;font-size:12px;font-family:${codeFont};pointer-events:none;user-select:none;}` +
+      `${sel} #rc-msgs > .msg:hover{background:#ffffff06 !important;}` +
+      `${sel} #rc-msgs > .msg[data-id]:hover{padding-right:46px !important;}` +
+      // Reply to specific message -> VS Code inline hover action, quote reference, and peek reply bar
+      `${sel} #rc-msgs > .msg .reply-btn{right:8px !important;left:auto !important;top:50% !important;transform:translateY(-50%) !important;width:26px !important;height:22px !important;border-radius:2px !important;background:#2d2d2d !important;border:1px solid #3c3c3c !important;color:#cccccc !important;box-shadow:none !important;z-index:5 !important;}` +
+      `${sel} #rc-msgs > .msg .reply-btn::before{inset:-4px !important;}` +
+      `${sel} #rc-msgs > .msg .reply-btn:hover{background:#094771 !important;border-color:#007acc !important;color:#ffffff !important;}` +
+      `${sel} #rc-msgs > .msg .reply-btn svg{width:14px !important;height:14px !important;}` +
+      `${sel} #rc-msgs > .msg .quote,${sel} #rc-msgs > .msg-me .quote{margin:2px 0 4px 14px !important;padding:3px 8px !important;border-radius:2px !important;background:#252526 !important;border:1px solid #2e2e2f !important;border-left:2px solid #569cd6 !important;color:#9a9a9a !important;font-family:${codeFont} !important;font-size:11.5px !important;line-height:1.35 !important;}` +
+      `${sel} #rc-msgs > .msg .quote:hover{border-color:#3c3c3c !important;border-left-color:#3794ff !important;}` +
+      `${sel} #rc-msgs > .msg .quote b,${sel} #rc-msgs > .msg-me .quote b{color:#569cd6 !important;font-size:11px !important;font-weight:600 !important;}` +
+      `${sel} #rc-msgs > .msg .quote b::before{content:"// \u21B3 ";color:#6a9955;font-weight:400;}` +
+      `${sel} #rc-msgs > .msg .quote span{color:#9a9a9a !important;font-style:italic;}` +
+      // Replied-to bubble (.rq-cap + .rq-b) -> clean VS Code inline code-comment reference (no rounded overlap bubble)
+      `${sel} .rq-cap{margin:4px 0 0 38px !important;padding:0 !important;font-family:${codeFont} !important;font-size:11px !important;line-height:1.4 !important;color:#6a9955 !important;font-style:italic;gap:4px !important;}` +
+      `${sel} .rq-cap::before{content:"// ";color:#6a9955;}` +
+      `${sel} .rq-cap .ic{width:11px !important;height:11px !important;color:#6a9955 !important;opacity:.85;}` +
+      `${sel} .rq-b,${sel} .m .rq-b{margin:1px 0 2px 38px !important;padding:1px 8px !important;max-width:calc(100% - 56px) !important;border-radius:0 !important;background:transparent !important;border:0 !important;border-left:2px solid #404040 !important;color:#858585 !important;font-family:${codeFont} !important;font-size:12px !important;line-height:1.4 !important;font-style:italic;box-shadow:none !important;}` +
+      `${sel} .rq-b:hover,${sel} .m .rq-b:hover{background:#ffffff06 !important;border-left-color:#569cd6 !important;color:#cccccc !important;}` +
+      `${sel} .dm-reply{margin:0 !important;padding:6px 12px 6px 16px !important;border-radius:0 !important;background:#252526 !important;border-top:1px solid #2b2b2b !important;border-left:3px solid #007acc !important;box-shadow:none !important;font-family:${codeFont} !important;}` +
+      `${sel} .reply-bar{margin:0 !important;padding:6px 12px 6px 16px !important;border-radius:0 !important;background:#252526 !important;border-top:1px solid #2b2b2b !important;border-left:3px solid #007acc !important;box-shadow:none !important;font-family:${codeFont} !important;}` +
+      `${sel} .reply-bar b{color:#569cd6 !important;font-size:11px !important;font-weight:600 !important;}` +
+      `${sel} .reply-bar b::before{content:"// @reply ";color:#6a9955;font-weight:400;}` +
+      `${sel} .reply-bar span{color:#9a9a9a !important;font-size:12px !important;font-style:italic;}` +
+      `${sel} .reply-bar button{width:22px !important;height:22px !important;border-radius:2px !important;background:transparent !important;color:#858585 !important;font-size:15px !important;}` +
+      `${sel} .reply-bar button:hover{background:#ffffff18 !important;color:#ffffff !important;}` +
+      `${sel} .react-bar,${sel} .react-bar:has(.bar-un){flex-direction:row !important;flex-wrap:nowrap !important;align-items:center !important;width:max-content !important;max-width:calc(100% - 20px) !important;padding:3px 4px !important;gap:3px !important;border-radius:3px !important;background:#252526 !important;border:1px solid #454545 !important;box-shadow:0 4px 16px rgba(0,0,0,.6) !important;animation:none !important;}` +
+      `${sel} .react-bar:has(.bar-un){left:64px !important;right:auto !important;}` +
+      `${sel} .react-bar button{flex:none !important;width:28px !important;height:26px !important;min-width:0 !important;padding:0 !important;border-radius:2px !important;border:1px solid #3c3c3c !important;background:#2d2d2d !important;color:#cccccc !important;font-size:14px !important;line-height:1 !important;display:inline-flex !important;align-items:center !important;justify-content:center !important;filter:grayscale(1) brightness(1.05) contrast(1.15);opacity:.8;animation:none !important;transition:background .1s ease,border-color .1s ease,opacity .1s ease !important;}` +
+      `${sel} .react-bar button:hover{transform:none !important;animation:none !important;background:#094771 !important;border-color:#007acc !important;filter:grayscale(.75) brightness(1.25);opacity:1;}` +
+      `${sel} .react-bar button.on{background:#094771 !important;border-color:#3794ff !important;filter:grayscale(.5) brightness(1.2);opacity:1;}` +
+      `${sel} .react-bar :is(.bar-reply,.bar-more,button:has(svg)){border-radius:2px !important;border:1px solid #3c3c3c !important;background:#2d2d2d !important;color:#9a9a9a !important;box-shadow:none !important;filter:none !important;opacity:1 !important;}` +
+      `${sel} .react-bar .bar-reply{margin-left:3px !important;}` +
+      `${sel} .react-bar :is(.bar-reply,.bar-more,button:has(svg)):hover{background:#094771 !important;border-color:#007acc !important;color:#ffffff !important;}` +
+      `${sel} .react-bar :is(.bar-reply,.bar-more,button:has(svg)) svg{width:14px !important;height:14px !important;}` +
+      `${sel} .react-bar .bar-un{width:auto !important;min-width:0 !important;height:26px !important;padding:0 8px !important;margin:0 0 0 3px !important;border:1px solid #3c3c3c !important;border-radius:2px !important;background:#2d2d2d !important;color:#f48771 !important;font-family:"Segoe UI",system-ui,sans-serif !important;font-size:11.5px !important;font-weight:500 !important;gap:4px !important;white-space:nowrap !important;filter:none !important;opacity:1 !important;}` +
+      `${sel} .react-bar .bar-un:hover{background:rgba(244,135,113,.16) !important;border-color:#f48771 !important;color:#f48771 !important;}` +
+      `${sel} #rc-msgs > .msg.has-react{margin-bottom:0 !important;}` +
+      `${sel} #rc-msgs > .msg .reacts{position:static !important;display:inline-flex !important;margin-left:8px !important;padding:1px 5px !important;border-radius:2px !important;background:#252526 !important;border:1px solid #3c3c3c !important;box-shadow:none !important;font-size:11px !important;vertical-align:middle;filter:grayscale(1) contrast(1.1);opacity:.82;animation:none !important;}` +
+      // Your messages (.msg-me): code lines you are actively writing (override extraCss green bubble)
+      `${sel} #rc-msgs > .msg-me:not(.is-failed):not(.is-stopped){background:transparent !important;color:${meColor} !important;}` +
+      `${sel} #rc-msgs > .msg-me:not(.is-emoji):not(.is-gone) .txt{color:${meColor} !important;font-family:${codeFont} !important;}` +
+      `${sel} #rc-msgs > .msg-me:not(.is-emoji):not(.is-gone) .txt::before{content:"${meBefore}";color:${mePreColor};}` +
+      `${sel} #rc-msgs > .msg-me:not(.is-emoji):not(.is-gone) .txt::after{content:"${meAfter}";color:${mePreColor};}` +
+      `${sel} #rc-msgs > .msg-me .tick{color:#858585 !important;opacity:.85;font-size:11px;margin-left:6px;}` +
+      `${sel} #rc-msgs > .msg-me .tick.seen{color:#4fc1ff !important;opacity:1;font-weight:700;}` +
+      `${sel} #rc-msgs > .msg-me.crx-last-me .tick::after{content:" sent";font-style:italic;font-weight:400;color:#858585;}` +
+      `${sel} #rc-msgs > .msg-me.crx-last-me .tick.seen::after{content:" seen";font-style:italic;font-weight:600;color:#4fc1ff;}` +
+      // Incoming messages (.msg-them): clean normal code line (<Strong> / <strong>)
+      `${sel} #rc-msgs > .msg-them{background:transparent !important;border:0 !important;color:#d4d4d4 !important;}` +
+      `${sel} #rc-msgs > .msg-them:not(.is-emoji):not(.is-gone) .txt{color:#d4d4d4 !important;font-style:normal !important;font-family:${codeFont} !important;}` +
+      `${sel} #rc-msgs > .msg-them:not(.is-emoji):not(.is-gone) .txt::before{content:"${themBefore}";color:${themTagColor};opacity:1;font-style:normal;}` +
+      `${sel} #rc-msgs > .msg-them:not(.is-emoji):not(.is-gone) .txt::after{content:"${themAfter}";color:${themTagColor};opacity:1;font-style:normal;}` +
+      // System messages: VS Code comments (// in React, <!-- in HTML)
+      `${sel} #rc-msgs > .msg-system{background:transparent !important;color:#6a9955 !important;font-style:italic;font-size:12.5px !important;}` +
+      `${sel} #rc-msgs > .msg-system::before{content:"${sysBefore}";color:#6a9955;}` +
+      // Emoji messages stay discreet & single-color monochrome inside VS Code disguise
+      `${sel} #rc-msgs > .msg.is-emoji:is(.msg-me,.msg-them){font-size:1.25rem !important;line-height:1.5 !important;}` +
+      `${sel} #rc-msgs > .msg-them.is-emoji .txt,${sel} #rc-msgs > .msg-them .crx-vsc-emo{display:inline-block;font-variant-emoji:text;color:#d4d4d4 !important;filter:grayscale(1) contrast(1.35) brightness(.95);opacity:.82;font-size:.95em;line-height:1;vertical-align:-0.08em;}` +
+      `${sel} #rc-msgs > .msg-them.is-emoji .crx-vsc-emo{font-size:1em;}` +
+      // Typing indicator -> Copilot generating inline completion
+      `${sel} .typing{padding-left:64px !important;font-family:${codeFont} !important;font-size:12.5px !important;color:#858585 !important;}` +
+      `${sel} .typing em{color:#3794ff !important;font-style:italic;}` +
+      // Composer -> active editor input line
+      `${sel} .composer,${sel} .rc-foot{background:#252526 !important;border-top:1px solid #2b2b2b !important;padding:8px 14px !important;margin:0 !important;border-radius:0 !important;align-items:center !important;}` +
+      `${sel} .composer .dm-field{position:relative !important;display:flex !important;align-items:center !important;flex:1 !important;}` +
+      `${sel} .composer .dm-emo{position:absolute !important;left:6px !important;top:50% !important;bottom:auto !important;transform:translateY(-50%) !important;width:26px !important;height:26px !important;min-height:0 !important;padding:0 !important;display:grid !important;place-items:center !important;color:#858585 !important;background:transparent !important;border:0 !important;}` +
+      `${sel} .composer .dm-emo:hover{color:#cccccc !important;}` +
+      `${sel} .composer .dm-emo svg{width:17px !important;height:17px !important;}` +
+      `${sel} .next-btn{background:#3a3d41 !important;color:#ffffff !important;border:1px solid #45494e !important;border-radius:2px !important;height:34px !important;min-height:0 !important;padding:0 14px !important;font-family:"Segoe UI",system-ui,sans-serif !important;font-size:12.5px !important;font-weight:500 !important;box-shadow:none !important;}` +
+      `${sel} .next-btn:hover:not(:disabled){background:#45494e !important;border-color:#007acc !important;box-shadow:none !important;}` +
+      `${sel} :is(#rc-text,#dm-text){background:#1e1e1e !important;color:#d4d4d4 !important;border:1px solid #3c3c3c !important;border-radius:2px !important;font-family:${codeFont} !important;font-size:13.5px !important;caret-color:#aeafad;padding:7px 10px 7px 38px !important;min-height:34px !important;}` +
+      `${sel} :is(#rc-text,#dm-text):focus{border-color:#007acc !important;box-shadow:0 0 0 1px #007acc !important;}` +
+      `${sel} .send{background:#0e639c !important;color:#ffffff !important;border-radius:2px !important;border:1px solid #1177bb !important;font-family:"Segoe UI",system-ui,sans-serif !important;height:34px !important;min-height:0 !important;box-shadow:none !important;}` +
+      `${sel} .send:hover{background:#1177bb !important;box-shadow:none !important;}` +
+      // Starter suggestions (#rc-start & .it-starter) -> compact VS Code Quick Fix / IntelliSense snippet items
+      `${sel} #rc-start{margin:4px 18px 10px 64px !important;padding:7px 10px !important;background:#252526 !important;border:1px solid #3c3c3c !important;border-left:3px solid #007acc !important;border-radius:3px !important;text-align:left !important;max-width:720px !important;}` +
+      `${sel} #rc-start > p{margin:0 0 6px !important;font-family:${codeFont} !important;font-size:11px !important;color:#858585 !important;text-align:left !important;}` +
+      `${sel} #rc-start > p::before{content:"// ";color:#6a9955;}` +
+      `${sel} #rc-start-l{display:flex !important;flex-wrap:wrap !important;gap:4px !important;justify-content:flex-start !important;}` +
+      `${sel} #rc-start-l button,${sel} .it-starter{min-height:0 !important;height:auto !important;border-radius:2px !important;background:#2d2d2d !important;border:1px solid #3c3c3c !important;color:#cccccc !important;padding:3px 8px !important;font-family:${codeFont} !important;font-size:11.5px !important;line-height:1.3 !important;font-weight:400 !important;text-align:left !important;box-shadow:none !important;}` +
+      `${sel} #rc-start-l button::before,${sel} .it-starter::before{content:"\u203A ";color:#75beff;font-weight:700;}` +
+      `${sel} #rc-start-l button:hover,${sel} .it-starter:hover{background:#094771 !important;border-color:#007acc !important;color:#ffffff !important;box-shadow:none !important;}` +
+      `${sel} .msg-it{background:#252526 !important;border:1px solid #3c3c3c !important;border-left:3px solid #007acc !important;border-radius:3px !important;text-align:left !important;align-self:stretch !important;max-width:none !important;}` +
+      // End-of-chat card (#rc-end) -> compact VS Code Notification / Action Panel
+      `${sel} #rc-end{margin:8px 18px 14px 64px !important;padding:10px 14px 12px !important;background:#252526 !important;border:1px solid #454545 !important;border-left:3px solid #007acc !important;border-radius:3px !important;box-shadow:0 4px 16px rgba(0,0,0,.45) !important;text-align:left !important;max-width:440px !important;font-family:"Segoe UI",system-ui,sans-serif !important;font-size:12px !important;color:#cccccc !important;}` +
+      `${sel} #rc-end .again{padding-bottom:8px !important;margin-bottom:8px !important;border-bottom:1px solid #333333 !important;text-align:left !important;}` +
+      `${sel} #rc-end .again-note,${sel} #rc-end .rc-end-met{margin:5px 0 0 !important;font-size:11.5px !important;color:#858585 !important;line-height:1.4 !important;text-align:left !important;}` +
+      `${sel} #rc-end #rc-end-h{margin:0 0 8px !important;font-size:12.5px !important;font-weight:500 !important;color:#cccccc !important;text-align:left !important;}` +
+      `${sel} #rc-end .rc-rate{display:flex !important;gap:6px !important;margin:0 0 10px !important;justify-content:flex-start !important;}` +
+      `${sel} #rc-end .rc-rate button{flex:0 0 auto !important;flex-direction:row !important;display:inline-flex !important;align-items:center !important;gap:5px !important;height:26px !important;min-height:0 !important;padding:0 10px !important;border-radius:2px !important;background:#2d2d2d !important;border:1px solid #3c3c3c !important;color:#cccccc !important;font-size:11.5px !important;font-weight:400 !important;box-shadow:none !important;}` +
+      `${sel} #rc-end .rc-rate button span{font-size:13px !important;line-height:1 !important;filter:grayscale(1) contrast(1.2);opacity:.82;}` +
+      `${sel} #rc-end .rc-rate button:hover,${sel} #rc-end .rc-rate button[aria-pressed="true"]{background:#094771 !important;border-color:#007acc !important;color:#ffffff !important;}` +
+      `${sel} #rc-end .row{display:flex !important;flex-wrap:wrap !important;gap:6px !important;margin:0 0 8px !important;justify-content:flex-start !important;}` +
+      `${sel} #rc-end .btn{width:auto !important;flex:0 0 auto !important;display:inline-flex !important;align-items:center !important;gap:6px !important;height:28px !important;min-height:0 !important;padding:0 12px !important;margin:0 !important;border-radius:2px !important;background:#3a3d41 !important;color:#ffffff !important;border:1px solid #45494e !important;font-size:12px !important;font-weight:500 !important;box-shadow:none !important;}` +
+      `${sel} #rc-end .btn svg{width:13px !important;height:13px !important;}` +
+      `${sel} #rc-end .btn:hover{background:#45494e !important;border-color:#007acc !important;box-shadow:none !important;}` +
+      `${sel} #rc-end #rc-new,${sel} #rc-end #rc-again{background:#0e639c !important;border-color:#1177bb !important;}` +
+      `${sel} #rc-end #rc-new:hover,${sel} #rc-end #rc-again:hover{background:#1177bb !important;}` +
+      `${sel} #rc-end #rc-end-save,${sel} #rc-end #rc-end-fr{background:#2d2d2d !important;border-color:#3c3c3c !important;color:#cccccc !important;margin-right:6px !important;margin-top:2px !important;height:26px !important;font-size:11.5px !important;}` +
+      `${sel} #rc-end #rc-end-save:hover,${sel} #rc-end #rc-end-fr:hover{background:#37373d !important;color:#ffffff !important;}` +
+      `${sel} #rc-end :is(.end-rep,#rc-end-rep,.danger,button.link){display:inline-block !important;width:auto !important;margin:8px 0 0 !important;padding:2px 0 !important;min-height:0 !important;background:transparent !important;border:0 !important;color:#858585 !important;font-size:11.5px !important;text-align:left !important;}` +
+      `${sel} #rc-end :is(.end-rep,#rc-end-rep,.danger,button.link):hover{color:#f48771 !important;text-decoration:underline;}`
+    );
+  };
+
   // Turns a theme into CSS. `html[data-crx-theme]` (0,1,1) beats the site's :root / [data-theme] (0,1,0).
   function buildCss(id, opts) {
     const t = THEMES[id];
@@ -252,7 +471,7 @@
     const sel = `html[data-crx-theme="${id}"]`;
     const decl = Object.entries(t.vars).map(([k, v]) => `--${k}:${v};`).join("");
     const crt = t.crt && (!opts || opts.crt !== false);
-    return `${sel}{${decl}color-scheme:${t.scheme};}` + extraCss(sel, t) + motionCss(sel, t) + (t.retro ? retroCss(sel, t) : "") + (crt ? crtCss(sel) : "") + (t.pager ? pagerCss(sel, t, opts) : "") + emojiCss(sel);
+    return `${sel}{${decl}color-scheme:${t.scheme};}` + extraCss(sel, t) + motionCss(sel, t) + (t.retro ? retroCss(sel, t) : "") + (crt ? crtCss(sel) : "") + (t.pager ? pagerCss(sel, t, opts) : "") + emojiCss(sel) + (t.vscode ? vscodeCss(sel, t, opts) : "");
   }
 
   // Emoji-only messages (the site's .is-emoji): no bubble at all in any theme, and a bit bigger than the site's 2.6rem.

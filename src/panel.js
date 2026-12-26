@@ -116,6 +116,37 @@
     .layer.narrow .box[data-id="quick"]{max-height:calc(100vh - 160px);max-height:calc(100dvh - 160px)}
     .layer.narrow .hd{cursor:default}
     :host-context(html[data-crx-theme^="pager"]) .box{border-radius:10px;border-width:3px;box-shadow:0 0 0 4px #17191d,0 0 0 6px #3b3e46,0 10px 30px #0008}
+    /* ---- VS Code theme only: docked Right Secondary Side Bar with OUTLINE/TIMELINE-style accordions ---- */
+    .vsc-rhd{display:none}
+    .layer.vsc-dock .sheet{position:fixed;top:35px;right:0;bottom:22px;width:248px;background:#252526;border-left:1px solid #1e1e1e;
+      display:flex;flex-direction:column;pointer-events:auto;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;scrollbar-color:#424242 transparent;
+      font-family:"Segoe UI",system-ui,-apple-system,sans-serif;color:#cccccc}
+    .layer.vsc-dock .sheet[hidden]{display:none !important}
+    .layer.vsc-dock .vsc-rhd{display:flex;align-items:center;justify-content:space-between;height:35px;padding:0 8px 0 14px;flex:none;
+      font-size:11px;letter-spacing:.05em;color:#bbbbbb;border-bottom:1px solid #2e2e2f;user-select:none}
+    .layer.vsc-dock .vsc-rx{width:22px;height:22px;border:0;border-radius:3px;background:transparent;color:#9a9a9a;cursor:pointer;
+      font-size:15px;line-height:1;display:grid;place-items:center;padding:0}
+    .layer.vsc-dock .vsc-rx:hover{background:#ffffff14;color:#ffffff}
+    .layer.vsc-dock .box{position:static !important;width:100% !important;flex:none;background:#252526 !important;border:0 !important;
+      border-radius:0 !important;box-shadow:none !important;animation:none !important}
+    .layer.vsc-dock .hd{height:22px;padding:0 8px;border:0;border-bottom:1px solid #2e2e2f;cursor:pointer;justify-content:flex-start;gap:4px;
+      background:#252526}
+    .layer.vsc-dock .hd:hover{background:#2a2d2e}
+    .layer.vsc-dock .hd h2{font-size:11px;font-weight:700;letter-spacing:.03em;color:#cccccc;order:2}
+    .layer.vsc-dock .mb{order:1;width:14px;height:18px;border:0;background:transparent;color:#cccccc;font-size:0;position:relative;padding:0;flex:none}
+    .layer.vsc-dock .mb::before{content:"\u25BE";font-size:11px;line-height:18px;display:block;text-align:center}
+    .layer.vsc-dock .box.min .mb::before{content:"\u25B8"}
+    .layer.vsc-dock .bd{padding:8px 12px 10px;max-height:none;overflow:visible;border-bottom:1px solid #2e2e2f;font-size:12px}
+    .layer.vsc-dock .flag{font-size:24px}
+    .layer.vsc-dock .cname{font-size:13px;color:#3794ff}
+    .layer.vsc-dock .csub,.layer.vsc-dock .note,.layer.vsc-dock .netnote{font-size:11px;color:#858585}
+    .layer.vsc-dock dt{color:#9a9a9a;font-size:11.5px}
+    .layer.vsc-dock dd{color:#cccccc;font-size:11.5px}
+    .layer.vsc-dock .tab{top:98px;right:12px;width:28px;height:26px;border-radius:2px;background:#252526;border:1px solid #3c3c3c;color:#9a9a9a;
+      font:600 13px "Segoe UI",system-ui,sans-serif;box-shadow:none}
+    .layer.vsc-dock .tab:hover{background:#37373d;color:#ffffff;border-color:#007acc;box-shadow:none;outline:none}
+    .layer.vsc-dock.rside-open .tab{right:258px;background:#094771;border-color:#007acc;color:#ffffff}
+    @media (max-width:760px){.layer.vsc-dock .sheet{width:min(248px,85vw)}.layer.vsc-dock.rside-open .tab{right:min(258px,calc(85vw + 10px))}}
   `;
   const sheet = new CSSStyleSheet();
   sheet.replaceSync(CSS);
@@ -290,10 +321,15 @@
     hd.append(h, mb); el.append(hd, body);
     BOX[id] = { el, hd, mb, body };
 
-    mb.addEventListener("click", () => { lay[id].min = !lay[id].min; paintBox(id); layout(); saveLay(); });
+    mb.addEventListener("click", (e) => { e.stopPropagation(); lay[id].min = !lay[id].min; paintBox(id); layout(); saveLay(); });
+
+    hd.addEventListener("click", (e) => {
+      if (!isVscode() || e.target.closest("button")) return;
+      lay[id].min = !lay[id].min; paintBox(id); saveLay();
+    });
 
     hd.addEventListener("pointerdown", (e) => {
-      if (e.button !== 0 || isNarrow || e.target.closest("button")) return;
+      if (e.button !== 0 || isNarrow || isVscode() || e.target.closest("button")) return;
       const r = el.getBoundingClientRect();
       drag = { id, dx: e.clientX - r.left, dy: e.clientY - r.top };
       lay[id].z = ++zTop;
@@ -346,6 +382,13 @@
     qrPath.setAttribute("stroke-width", "2.1"); qrPath.setAttribute("stroke-linejoin", "round");
     qrSvg.appendChild(qrPath); qrTab.appendChild(qrSvg);
     sheetEl = document.createElement("div"); sheetEl.className = "sheet";
+    const vscRhd = document.createElement("div"); vscRhd.className = "vsc-rhd";
+    const vscRtitle = document.createElement("span"); vscRtitle.textContent = "INSPECTOR";
+    const vscRx = document.createElement("button"); vscRx.type = "button"; vscRx.className = "vsc-rx";
+    vscRx.textContent = "\u00D7"; vscRx.title = vscRx.ariaLabel = "Close panel";
+    vscRx.addEventListener("click", () => chrome.storage.sync.set({ panelOpen: false }));
+    vscRhd.append(vscRtitle, vscRx);
+    sheetEl.appendChild(vscRhd);
     qrSheetEl = document.createElement("div"); qrSheetEl.className = "qsheet";
 
     // box: Stranger
@@ -461,6 +504,7 @@
     root.append(layer);
 
     tab.addEventListener("click", () => {
+      if (isVscode()) { chrome.storage.sync.set({ panelOpen: !settings.panelOpen }); return; }
       if (isNarrow) { narrowOpen = !narrowOpen; if (narrowOpen) narrowQrOpen = false; render(); }
       else chrome.storage.sync.set({ panelOpen: !settings.panelOpen });
     });
@@ -484,12 +528,19 @@
 
   // Is there room for floating boxes on BOTH sides of the chat column? (measured from the site's own chat box, so it also
   // fits the pager skin and the site's docked settings column.)
+  // In VS Code the editor intentionally fills to the right edge, so keep boxes floating/draggable on desktop widths.
+  function isVscode() { return document.documentElement.getAttribute("data-crx-theme") === "vscode"; }
   function chatRect() {
     const el = document.querySelector("#rc .rc-box");
     const r = el && el.getBoundingClientRect();
     return r && r.width > 0 ? r : null;
   }
-  function roomOk(r) { const need = BOXW + GAP + 8; return !!r && r.left >= need && innerWidth - r.right >= need; }
+  function roomOk(r) {
+    if (!r) return false;
+    if (isVscode()) return innerWidth >= 760;
+    const need = BOXW + GAP + 8;
+    return r.left >= need && innerWidth - r.right >= need;
+  }
 
   // ---------- quick replies: storage, drag-and-drop reorder, one-click send ----------
   let qrDrag = null, qrMsgT = 0, lastQrJson = "";
@@ -650,6 +701,10 @@
 
   // Place every box: default ones stack in their gutter (reflowing when one is minimized or moved), dragged ones sit at pos.
   function layout() {
+    if (isVscode()) {
+      if (lastPos) { lastPos = ""; posSheet.replaceSync(""); }
+      return;
+    }
     const r = chatRect();
     let css = "";
     if (!isNarrow && r) {
@@ -683,21 +738,31 @@
   function render() {
     tickState();
     const chat = $("rc");
+    const vsc = isVscode();
     const wantPanel = !!settings.showPanel;
-    const wantQuick = !!settings.showQuick;
+    // In VS Code theme, Quick Replies are docked inside the Explorer sidebar's OUTLINE accordion (vscode.js).
+    const wantQuick = !!settings.showQuick && !vsc;
     layer.hidden = !((wantPanel || wantQuick) && chat && !chat.hidden);
-    if (layer.hidden) return;
+    if (layer.hidden) {
+      document.documentElement.removeAttribute("data-crx-vsc-rside");
+      return;
+    }
     tab.hidden = !wantPanel;
     qrTab.hidden = !wantQuick;
     BOXES.forEach((d) => { BOX[d.id].el.hidden = d.group === "quick" ? !wantQuick : !wantPanel; });
     const pager = (document.documentElement.getAttribute("data-crx-theme") || "").startsWith("pager");
     // With the site's settings column showing (non-pager), the right edge is taken: put the compact tab left of it.
     const sideOn = !pager && document.body.classList.contains("set-docked");
-    isNarrow = !roomOk(chatRect());
+    isNarrow = !vsc && !roomOk(chatRect());
+    layer.classList.toggle("vsc-dock", vsc);
     layer.classList.toggle("narrow", isNarrow);
     layer.classList.toggle("side", isNarrow && sideOn);
-    sheetEl.hidden = !wantPanel || (isNarrow ? !narrowOpen : !settings.panelOpen);
+    sheetEl.hidden = !wantPanel || (vsc ? !settings.panelOpen : (isNarrow ? !narrowOpen : !settings.panelOpen));
     qrSheetEl.hidden = !wantQuick || (isNarrow ? !narrowQrOpen : !settings.quickOpen);
+    const rsideOpen = vsc && !sheetEl.hidden;
+    layer.classList.toggle("rside-open", rsideOpen);
+    if (rsideOpen) document.documentElement.setAttribute("data-crx-vsc-rside", "1");
+    else document.documentElement.removeAttribute("data-crx-vsc-rside");
     if (sheetEl.hidden) { if (!qrSheetEl.hidden) layout(); return; }
     const now = Date.now();
     const cc = country();

@@ -25,7 +25,7 @@
 
   function applyTheme(id) {
     const theme = CRX_THEMES[id];
-    const themeCss = theme && theme.vars ? crxBuildCss(id, { crt: settings.crt, pagerSize: settings.pagerSize, pagerW: settings.pagerW }) : "";
+    const themeCss = theme && theme.vars ? crxBuildCss(id, { crt: settings.crt, pagerSize: settings.pagerSize, pagerW: settings.pagerW, vscodeTemplate: settings.vscodeTemplate }) : "";
     // Font style and text size apply regardless of colour theme (so they also work on "Site default"),
     // via their own html[data-crx-font]/html[data-crx-scale] attributes.
     sheet.replaceSync(themeCss + crxGlobalCss({ font: settings.font, textScale: settings.textScale }));
@@ -38,6 +38,8 @@
       wantScheme = null;
       root.setAttribute("data-theme", siteScheme());
     }
+    if (theme && theme.vscode) root.setAttribute("data-crx-vscode-tpl", settings.vscodeTemplate || "react");
+    else root.removeAttribute("data-crx-vscode-tpl");
     if (settings.font && settings.font !== "site") root.setAttribute("data-crx-font", settings.font);
     else root.removeAttribute("data-crx-font");
     if (settings.textScale && settings.textScale !== 100) root.setAttribute("data-crx-scale", settings.textScale);
@@ -114,7 +116,7 @@
   mountSideX(); watchMsgs();
 
   const load = (s) => { settings = { ...DEFAULTS, ...s, keys: { ...DEFAULTS.keys, ...(s.keys || {}) } }; };
-  const WATCHED = (s) => [s.theme, s.crt, s.font, s.textScale, s.pagerSize, s.pagerW].join();
+  const WATCHED = (s) => [s.theme, s.crt, s.font, s.textScale, s.pagerSize, s.pagerW, s.vscodeTemplate].join();
   chrome.storage.sync.get(DEFAULTS, (s) => { load(s); applyTheme(settings.theme); });
   chrome.storage.onChanged.addListener((ch) => {
     const prev = WATCHED(settings);
@@ -124,12 +126,37 @@
   // ---------- Shortcuts & auto-focus ----------
   // All site selectors live here, so a site redeploy means editing one block.
   // (Site redesign, Dec 2026: chat moved into #rc with rc-* ids; the logged-out home is #v-out.)
-  const SEL = { next: "#rc-next", input: "#rc-text", start: "#start-btn, #th-go" }; // logged-out and logged-in home
+  const SEL = { next: "#rc-next", input: "#rc-text", start: "#start-btn, #th-go", report: "#rcmenu-rep" }; // logged-out and logged-in home
 
   const usable = (el) => !!el && !el.disabled && el.offsetParent !== null;
   const typing = (t) => t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
   const eventTarget = (e) => (e.composedPath && e.composedPath()[0]) || e.target;
   const dialogOpen = () => !!document.querySelector("dialog[open]");
+  function deepActive() {
+    let a = document.activeElement;
+    while (a && a.shadowRoot && a.shadowRoot.activeElement) a = a.shadowRoot.activeElement;
+    return a;
+  }
+  function overlayOpen() {
+    if (dialogOpen()) return true;
+    const menu = document.getElementById("rc-menu-list");
+    if (menu && !menu.hidden && menu.offsetParent !== null) return true;
+    const emo = document.getElementById("rc-emo-panel");
+    if (emo && !emo.hidden && emo.offsetParent !== null) return true;
+    const vscDecoy = document.getElementById("crx-vscode")?.shadowRoot?.querySelector(".decoy:not([hidden])");
+    if (vscDecoy) return true;
+    return false;
+  }
+  function keepMainFocus() {
+    if (!settings.autoFocus || overlayOpen()) return;
+    const el = document.querySelector(SEL.input);
+    if (!usable(el)) return;
+    const act = deepActive();
+    if (act === el || typing(act)) return;
+    const sel = window.getSelection && window.getSelection();
+    if (sel && !sel.isCollapsed) return;
+    el.focus({ preventScroll: true });
+  }
 
   function focusInput() {
     const el = document.querySelector(SEL.input);
@@ -145,6 +172,14 @@
     const start = [...document.querySelectorAll(SEL.start)].find(usable);
     if (start && !dialogOpen()) { start.click(); return true; }
     return false;
+  }
+
+  function reportChat() {
+    const rc = document.getElementById("rc");
+    const btn = document.querySelector(SEL.report);
+    if (!rc || rc.hidden || !btn || btn.disabled || dialogOpen()) return false;
+    btn.click();
+    return true;
   }
 
   function cycleTheme(dir) {
@@ -166,8 +201,23 @@
     else if (c === k.focus && (e.altKey || plainOk)) handled = focusInput();
     else if (c === k.focusAlt && (e.altKey || plainOk)) handled = focusInput();
     else if (c === k.theme && (e.altKey || plainOk)) handled = cycleTheme(e.shiftKey ? -1 : 1);
-    if (handled) { e.preventDefault(); e.stopPropagation(); }
+    else if (c === k.report && (e.altKey || plainOk)) handled = reportChat();
+    if (handled) { e.preventDefault(); e.stopPropagation(); return; }
+    // Keep main chat input focused when typing a printable character while not in any other input/overlay
+    if (settings.autoFocus && plainOk && !e.altKey && e.key.length === 1 && !overlayOpen()) {
+      const el = document.querySelector(SEL.input);
+      if (usable(el) && deepActive() !== el && !typing(deepActive())) el.focus({ preventScroll: true });
+    }
   }, true);
+
+  // Return focus to #rc-text after clicking non-input areas (without disturbing shadow inputs, dialogs, menus, or text selection)
+  document.addEventListener("click", (e) => {
+    if (!settings.autoFocus) return;
+    const path = e.composedPath ? e.composedPath() : [e.target];
+    if (path.some((n) => n && n.nodeType === 1 && (typing(n) || n.id === "crx-switcher" || n.tagName === "DIALOG"))) return;
+    setTimeout(keepMainFocus, 0);
+  }, false);
+  window.addEventListener("focus", () => setTimeout(keepMainFocus, 0));
 
   // Auto-focus: #rc-text is disabled until a stranger is matched, then enabled again after every Next.
   // Watch its `disabled` flip and focus it, unless a dialog is open or you're typing elsewhere.
@@ -177,7 +227,7 @@
     for (const m of muts) {
       const t = m.target;
       if (t.id !== INPUT_ID || t.disabled) continue;
-      if (dialogOpen() || typing(document.activeElement) && document.activeElement !== t) continue;
+      if (overlayOpen() || (typing(deepActive()) && deepActive() !== t)) continue;
       t.focus({ preventScroll: true });
     }
   });

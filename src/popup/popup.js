@@ -11,6 +11,7 @@ const np = document.getElementById("np");
 const fontSel = document.getElementById("font");
 const scaleSel = document.getElementById("scale");
 const pagerSizeSel = document.getElementById("pagerSize");
+const vscodeTplSel = document.getElementById("vscodeTpl");
 const binds = document.querySelectorAll(".bind button");
 let keys = { ...CRX_DEFAULTS.keys };
 
@@ -41,6 +42,7 @@ chrome.storage.sync.get(CRX_DEFAULTS, (s) => {
   fontSel.value = s.font;
   scaleSel.value = String(s.textScale);
   pagerSizeSel.value = s.pagerSize;
+  vscodeTplSel.value = s.vscodeTemplate || "react";
   paint();
 });
 
@@ -56,6 +58,7 @@ bg.addEventListener("change", () => chrome.storage.sync.set({ bgFx: bg.checked }
 fontSel.addEventListener("change", () => chrome.storage.sync.set({ font: fontSel.value }));
 scaleSel.addEventListener("change", () => chrome.storage.sync.set({ textScale: Number(scaleSel.value) }));
 pagerSizeSel.addEventListener("change", () => chrome.storage.sync.set({ pagerSize: pagerSizeSel.value, pagerW: 0 }));
+vscodeTplSel.addEventListener("change", () => chrome.storage.sync.set({ vscodeTemplate: vscodeTplSel.value }));
 pn.addEventListener("change", () => chrome.storage.sync.set({ showPanel: pn.checked }));
 qr.addEventListener("change", () => chrome.storage.sync.set({ showQuick: qr.checked }));
 np.addEventListener("change", () => chrome.storage.sync.set({ netPing: np.checked }));

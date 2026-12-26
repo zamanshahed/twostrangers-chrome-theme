@@ -16,9 +16,11 @@
     textScale: 100,
     pagerSize: "md",
     pagerW: 0, // custom width in px from dragging the pager resizer; 0 = use pagerSize preset
+    vscodeTemplate: "react", // "react" (React.js component) | "html" (HTML file)
+    vscodeSidebar: true,
     showSwitcher: true,
     quickReplies: [],
-    keys: { next: "Alt+N", focus: "Alt+I", focusAlt: "/", theme: "Alt+T" }
+    keys: { next: "Alt+N", focus: "Alt+I", focusAlt: "/", theme: "Alt+T", report: "Alt+R" }
   };
   const MODS = ["Control", "Alt", "Shift", "Meta"];
   function combo(e) {

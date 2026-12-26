@@ -1,6 +1,6 @@
 # Two Strangers Themes
 
-A free browser extension that gives **[twostrangers.bd](https://twostrangers.bd/)** a new look and a few handy keyboard shortcuts: a cyberpunk look by default, ten themes (retro terminals, a pager skin and more), draggable connection boxes, bigger emoji, adjustable text, and more.
+A free browser extension that gives **[twostrangers.bd](https://twostrangers.bd/)** a new look and a few handy keyboard shortcuts: a cyberpunk look by default, eleven themes (including retro terminals, a pager skin, and a **VS Code (Dark+) [Beta]** IDE stealth theme), draggable connection boxes, quick replies, bigger emoji, adjustable text, and more.
 
 > **Unofficial.** This is a fan-made extension. It is not made by, affiliated with, or endorsed by Two Strangers. It only changes how the page *looks* on your own computer; it never sends messages for you.
 
@@ -25,12 +25,13 @@ A free browser extension that gives **[twostrangers.bd](https://twostrangers.bd/
 
 ## What you get
 
-- **10 themes** (plus "Site default" for the original look). **Glitch (cyberpunk)** is the default. See [Themes](#themes).
-- **Connection boxes:** separate boxes for the stranger's country, this chat (timer, messages sent / received / total), your network quality, and daily stats. Each box can be **minimized** and **dragged anywhere**.
-- **Quick replies:** save commonly typed lines in their own separate, draggable, resizable panel (with its own toggle button, independent of the `i` connection boxes) — easy to add, delete, drag-and-drop to sort, grows up to viewport height, and sends directly with a single click.
+- **11 themes** (plus "Site default" for the original look), including the new **VS Code (Dark+) [Beta]** IDE theme. **Glitch (cyberpunk)** is the default. See [Themes](#themes).
+- **VS Code (Dark+) [Beta] IDE theme:** turns the entire interface into Visual Studio Code Dark+ with React.js functional component and HTML5 file templates, Prettier syntax highlighting & rainbow brackets, randomized component/page names per new conversation, multi-file decoy tabs with unread dot, `<Copilot>` / `<Roulet>` code-tagged messages, single-color muted incoming emojis, docked `OUTLINE` quick replies, docked `INSPECTOR` right panel, Activity Bar navigation, fullscreen maximize toggle, and a VS Code Welcome starting page.
+- **Connection boxes:** separate boxes for the stranger's country, this chat (timer, messages sent / received / total), your network quality, and daily stats. Each box can be **minimized** and **dragged anywhere** (or docked in the VS Code `INSPECTOR` right sidebar).
+- **Quick replies:** save commonly typed lines in their own separate, draggable, resizable panel (with its own toggle button, independent of the `i` connection boxes; or docked inside `OUTLINE` in the VS Code theme) — easy to add, delete, drag-and-drop to sort, grows up to viewport height, and sends directly with a single click.
 - **Auto-capitalize replies:** automatically capitalizes the first letter of your replies as you type (skips URLs and IME typing like Bangla).
-- **Keyboard shortcuts:** jump to the next stranger, focus the message box, switch theme, all without touching the mouse.
-- **Auto-focus:** the message box is focused for you the moment a stranger connects.
+- **Keyboard shortcuts:** jump to the next stranger, focus the message box, report a chat (`Alt+R`), switch theme, all without touching the mouse.
+- **Smart auto-focus:** keeps the main message box focused whenever you're not typing in another input or dialog.
 - **Bigger emoji:** emoji-only messages show with no bubble, a bit larger.
 - **Look settings:** font style, text size, CRT screen effect, animated background, pager window size.
 - **Settings column closed by default:** the site's wide-screen settings column starts closed; its own settings button opens it.
@@ -114,6 +115,7 @@ All of these can be changed in the popup: click a key box, then press the combin
 | Focus the message box | `Alt` + `I`, or `/` |
 | Next theme | `Alt` + `T` |
 | Previous theme | `Shift` + `Alt` + `T` |
+| Report current chat (opens the Report popup) | `Alt` + `R` |
 
 Keys without `Alt` (like `/`) only work when you are not typing in a text box. Shortcuts are ignored while you use an input method (IME), such as when typing Bangla.
 
@@ -121,8 +123,9 @@ Keys without `Alt` (like `/`) only work when you are not typing in a text box. S
 
 On wide windows (1240 px or wider) the site can show its **Settings** as a column next to the chat. This extension makes that column **start closed**, to give the chat more room.
 
-- Use the site's own **settings button** in the chat header to open or close it. The site remembers your choice.
+- Use the site's own **settings button** in the chat header (or the VS Code Title Bar / Activity Bar settings icon) to open or close it. The site remembers your choice.
 - In the Pager themes the column covers the device screen, so it gets an **X** button to close it.
+- In **VS Code (Dark+) [Beta]**, opening Settings (or `Messages`, `Friends`, `Me`, or a decoy tab) shows a **`← Back` / `× Close`** button in the breadcrumbs bar, and `Esc` closes it without triggering "Next".
 - On narrower windows use the `⋮` menu → **Settings** as usual.
 
 ## Themes
@@ -142,6 +145,18 @@ Pick one in the toolbar popup, or cycle with `Alt` + `T`. **Glitch (cyberpunk) i
 | **Terminal Paper** | Terminal style on warm paper | light | easy on the eyes in daylight |
 | **Pager LCD (classic)** | The page becomes a small grey-green LCD pager | light | resizable device screen |
 | **Pager Backlight (teal)** | The same pager with a teal backlight | dark | resizable device screen |
+| **VS Code (Dark+) [Beta]** | Full Visual Studio Code Dark+ IDE stealth layout | dark | React.js & HTML5 templates, Prettier syntax, multi-file decoy tabs, docked `OUTLINE` quick replies & `INSPECTOR` sidebar |
+
+### VS Code (Dark+) [Beta] details
+
+The **VS Code (Dark+) [Beta]** theme transforms twostrangers.bd into a realistic Visual Studio Code workspace while keeping every extension feature working:
+
+- **Two coding layouts:** switch anytime between **React.js functional component** (`<Copilot>` incoming, `<Roulet>` outgoing) and **HTML5 file** (`<copilot>` incoming, `<roulet>` outgoing) via the tab bar, status bar, popup, or `>_` menu.
+- **Randomized per conversation:** each new chat automatically picks a fresh realistic component/page name, folder, workspace title, props, and imports with Prettier Dark+ syntax highlighting and rainbow bracket pairs.
+- **Multi-file decoy tabs:** click companion tabs (`usePeerSocket.js`, `App.jsx`, `styles.css`, `app.js`, `package.json`) to view read-only syntax-highlighted code; a blue dot marks unread replies and `Esc` returns immediately.
+- **Stealth chat UX:** incoming emojis are toned to single-color monochrome glyphs; hovering any message reveals an inline VS Code reply button; replied quotes render as `// ↳` code-comment references; the reaction bar uses compact gray outlined VS Code buttons in a single horizontal row (for both sent and received messages); starter prompts and the end-of-chat card use compact VS Code notification styling; and the last sent message shows `sent` / `seen` inline and in the Status Bar.
+- **Native IDE panels:** Quick replies dock into the left Explorer's collapsible **`OUTLINE`** section; the **`i`** button toggles a docked right **`INSPECTOR`** sidebar with collapsible accordion sections; logged-in navigation (`Strangers`, `Friends`, `Messages`, `Me`) moves into the Activity Bar as monochrome gray icons with a breadcrumbs **Back / Close** button; Title Bar shows live status/online count, 1-click **Report** flag, and **Maximize** (`□` / `❐`) fullscreen toggle.
+- **VS Code Welcome page:** the logged-in starting screen is styled as VS Code's Get Started / Welcome page with all buttons and friends list intact.
 
 The terminal and pager themes show messages like a command line (`>` for the stranger, `$` for you) and use a blinking block cursor in the message box. Emoji-only messages never get a prefix or a bubble.
 
@@ -173,6 +188,7 @@ All of these are in the toolbar popup (and most in the on-page `>_` menu). They 
 | **CRT screen effect** | On/off. Scanlines, vignette and a TV bezel on the dark retro themes (Green, Amber, 80s, 90s, Glitch) |
 | **Cyberpunk background** | On/off. A faint animated grid and glow behind the page on the same five themes |
 | **Pager window size** | Compact, Small, Normal, Large, Huge (pager themes only), or drag the handle |
+| **VS Code (Beta) layout** | React.js component or HTML file (VS Code theme only) |
 | **Show connection boxes** | On/off |
 | **Show quick replies box** | On/off (saved one-click lines, independent of connection boxes) |
 | **Auto-capitalize replies** | On/off. Capitalizes the first letter of replies in `#rc-text` / `#dm-text` |
@@ -191,6 +207,7 @@ Your settings are kept (they are stored in your browser profile, not in the fold
 
 ## What's new
 
+- **0.10.0:** new **VS Code (Dark+) [Beta]** IDE stealth theme with React.js & HTML5 Prettier-highlighted templates (randomized component/page names per conversation), multi-file decoy tabs, `<Copilot>` / `<Roulet>` tagged messages, single-color incoming emojis, inline VS Code reply & grayed reaction toolbar, compact starter prompts & end-of-chat notification panel, docked `OUTLINE` quick replies, docked `INSPECTOR` right sidebar, Activity Bar navigation with Back/Close, live Title Bar status & fullscreen maximize toggle, VS Code Welcome starting page, smart auto-focus keeping `#rc-text` ready, `Alt+R` / 1-click Report chat shortcut across all themes, graceful one-time GitHub star prompt after 5 minutes, and clickable author/repo footer links.
 - **0.9.0:** auto-capitalizes the first letter of replies as you type (skips URLs and IME input); new separate, resizable **Quick replies** panel (with its own toggle button independent of `i`, auto-growing up to viewport height) to save commonly typed lines with add, delete, drag-and-drop sorting, and one-click send.
 - **0.8.3:** messages the site blocks look blocked again; the site's own settings button works (our extra gear is gone); `Esc` on our menus no longer reaches the site's "Next"; correct "Sent" count and interests; `Alt` + `N` also starts a chat from the logged-in home page; Pager themes no longer cover the chat on touch screens.
 - **0.8.2:** works with the website's new Bangladesh home page: in the Pager themes the scenery no longer covers the text, and the retro themes keep the drawings' round shapes.
@@ -235,9 +252,10 @@ src/           the extension (load this folder unpacked)
   content.js      applies the theme, shortcuts, auto-capitalize, settings column default, new-message tagging
   themes.js       theme registry + CSS builder
   panel.js        connection boxes and quick replies box (draggable, minimizable)
-  switcher.js     the on-page ">_" theme button
+  switcher.js     the on-page ">_" theme button, one-time 5-min GitHub star prompt, and author/repo footer
   bgfx.js         animated background
   resizer.js      pager drag-to-resize handle
+  vscode.js       VS Code (Dark+) [Beta] IDE chrome, multi-file decoy tabs, OUTLINE quick replies, randomized templates
   background.js   opens the pager in its own window
   keys.js         default settings and key combinations
   popup/          the toolbar popup
@@ -257,3 +275,7 @@ docs/images/   README images
 ### Credits and licences
 
 Bundled fonts (Orbitron, Share Tech Mono, VT323, Anek Bangla: SIL OFL; Twemoji country flags: CC-BY 4.0) are listed in [`src/NOTICE.txt`](src/NOTICE.txt). *Add a `LICENSE` file for your own code before publishing, if you want others to be able to reuse it.*
+
+---
+
+Made by **[zamanshahed](https://github.com/zamanshahed)** · Source & stars: **[twostrangers-chrome-theme](https://github.com/zamanshahed/twostrangers-chrome-theme)**

@@ -9,3 +9,6 @@ kbd{background:#eef5f1;border:1px solid #dbe7e0;border-radius:3px;padding:0 4px}
 .bind{display:flex;justify-content:space-between;align-items:center;padding:3px 6px}
 .bind button{min-width:70px;font:12px ui-monospace,Consolas,monospace;padding:3px 8px;border:1px solid #b9c9c0;background:#fff;border-radius:4px;cursor:pointer}
 .bind button.rec{border-color:#006a4e;background:#e3f3ec}
+.foot{margin-top:10px;padding-top:8px;border-top:1px solid #dbe7e0;font-size:11px;color:#5d6f66;text-align:center}
+.foot a{color:#006a4e;text-decoration:none;font-weight:600}
+.foot a:hover{text-decoration:underline}
