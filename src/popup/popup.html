@@ -1,7 +1,14 @@
 <!doctype html>
 <html><head><meta charset="utf-8"><link rel="stylesheet" href="popup.css"></head>
 <body>
-  <h1>Two Strangers Themes</h1>
+  <h1>Two Strangers Themes <span id="ver" class="ver"></span></h1>
+  <div id="upd" class="upd" hidden>
+    <div class="upd-t">Update available: <b id="upd-v"></b></div>
+    <div class="upd-act">
+      <a id="upd-go" href="https://github.com/zamanshahed/twostrangers-chrome-theme#updating" target="_blank" rel="noopener noreferrer">Download update</a>
+      <button type="button" id="upd-x" title="Dismiss">&times;</button>
+    </div>
+  </div>
   <div id="list"></div>
 
   <h2>Keyboard</h2>

@@ -1,4 +1,7 @@
 # Two Strangers Themes
+<!-- crx-version: 0.11.0 -->
+
+**Latest version:** `0.11.0`
 
 A free browser extension that gives **[twostrangers.bd](https://twostrangers.bd/)** a new look and a few handy keyboard shortcuts: a cyberpunk look by default, eleven themes (including retro terminals, a pager skin, and a **VS Code (Dark+) [Beta]** IDE stealth theme), draggable connection boxes, quick replies, bigger emoji, adjustable text, and more.
 
@@ -155,8 +158,8 @@ The **VS Code (Dark+) [Beta]** theme transforms twostrangers.bd into a realistic
 - **Randomized per conversation:** each new chat automatically picks a fresh realistic component/page name, folder, workspace title, props, and imports with Prettier Dark+ syntax highlighting and rainbow bracket pairs.
 - **Multi-file decoy tabs:** click companion tabs (`usePeerSocket.js`, `App.jsx`, `styles.css`, `app.js`, `package.json`) to view read-only syntax-highlighted code; a blue dot marks unread replies and `Esc` returns immediately.
 - **Stealth chat UX:** incoming emojis are toned to single-color monochrome glyphs; hovering any message reveals an inline VS Code reply button; replied quotes render as `// ↳` code-comment references; the reaction bar uses compact gray outlined VS Code buttons in a single horizontal row (for both sent and received messages); starter prompts and the end-of-chat card use compact VS Code notification styling; and the last sent message shows `sent` / `seen` inline and in the Status Bar.
-- **Native IDE panels:** Quick replies dock into the left Explorer's collapsible **`OUTLINE`** section; the **`i`** button toggles a docked right **`INSPECTOR`** sidebar with collapsible accordion sections; logged-in navigation (`Strangers`, `Friends`, `Messages`, `Me`) moves into the Activity Bar as monochrome gray icons with a breadcrumbs **Back / Close** button; Title Bar shows live status/online count, 1-click **Report** flag, and **Maximize** (`□` / `❐`) fullscreen toggle.
-- **VS Code Welcome page:** the logged-in starting screen is styled as VS Code's Get Started / Welcome page with all buttons and friends list intact.
+- **Native IDE panels:** Quick replies dock into the left Explorer's collapsible **`OUTLINE`** section; live session stats (Total, Sent, Received, Today's chats, Time in chat) live in the collapsible **`TIMELINE`** section; the **`i`** button toggles a docked right **`INSPECTOR`** sidebar with collapsible accordion sections; logged-in navigation (`Copilot`, `Friends`, `Messages`, `Me`) moves into the Activity Bar as monochrome gray icons with a live message-count badge and breadcrumbs **Back / Close** button; Title Bar shows live status/online count, 1-click **Report** flag, and **Maximize** (`□` / `❐`) fullscreen toggle; all visible `"Stranger"` labels are masked as `"Copilot"`; and modal dialogs (*Who do you want to meet?*, Interests, Report, Settings) use native VS Code modal styling.
+- **VS Code Welcome page:** the logged-in starting screen is styled as VS Code's Get Started / Welcome page (adapted to the site's latest `.th-card` / `.th-me` / `.plc` layout) with all buttons and friends list intact.
 
 ![VS Code (Dark+) [Beta] React.js component layout with docked OUTLINE quick replies and INSPECTOR sidebar](docs/images/chat-vscode-react.png)
 
@@ -213,6 +216,7 @@ Your settings are kept (they are stored in your browser profile, not in the fold
 
 ## What's new
 
+- **0.11.0:** automatic GitHub update checker (checks `README.md` / `manifest.json` every 12h with dismissible popup banner and on-page toast); collapsible **`TIMELINE`** live session stats (Total, Sent, Received, Today's chats, Time in chat) in VS Code; accurate Activity Bar chat message badge; all visible `"Stranger"` labels masked as `"Copilot"` in VS Code; VS Code modal dialog styling (*Who do you want to meet?*, Report, Settings, Interests); updated Welcome page styling across all themes for the site's new `.th-card` / `.plc` layout; graceful on-page author & star footer across all themes; and VS Code theme preview screenshots in the README.
 - **0.10.0:** new **VS Code (Dark+) [Beta]** IDE stealth theme with React.js & HTML5 Prettier-highlighted templates (randomized component/page names per conversation), multi-file decoy tabs, `<Copilot>` / `<Roulet>` tagged messages, single-color incoming emojis, inline VS Code reply & grayed reaction toolbar, compact starter prompts & end-of-chat notification panel, docked `OUTLINE` quick replies, docked `INSPECTOR` right sidebar, Activity Bar navigation with Back/Close, live Title Bar status & fullscreen maximize toggle, VS Code Welcome starting page, smart auto-focus keeping `#rc-text` ready, `Alt+R` / 1-click Report chat shortcut across all themes, graceful one-time GitHub star prompt after 5 minutes, and clickable author/repo footer links.
 - **0.9.0:** auto-capitalizes the first letter of replies as you type (skips URLs and IME input); new separate, resizable **Quick replies** panel (with its own toggle button independent of `i`, auto-growing up to viewport height) to save commonly typed lines with add, delete, drag-and-drop sorting, and one-click send.
 - **0.8.3:** messages the site blocks look blocked again; the site's own settings button works (our extra gear is gone); `Esc` on our menus no longer reaches the site's "Next"; correct "Sent" count and interests; `Alt` + `N` also starts a chat from the logged-in home page; Pager themes no longer cover the chat on touch screens.
@@ -244,7 +248,9 @@ A fuller log with the technical details is in [`docs/PLAN.md`](docs/PLAN.md).
 ## Privacy
 
 - The extension only runs on `https://twostrangers.bd/*`.
-- It **collects nothing**. No analytics, no accounts, no servers of its own. The only request it makes is the network check below.
+- It **collects nothing**. No analytics, no accounts, no servers of its own. The only two requests it makes are:
+  1. The optional network ping graph to `twostrangers.bd` itself (every 4 seconds while a chat is open; turn **Network ping graph** off in the popup to stop it).
+  2. A read-only version check (`GET` to this public GitHub repository's `README.md` / `src/manifest.json` on `raw.githubusercontent.com`, at most once every 12 hours) to let you know when a newer version is available. No user data or identifiers are sent.
 - Your choices (theme, shortcuts, saved quick replies, ...) are saved with the browser's own extension storage (`storage` permission). Chat stats ("chats today", average length) stay on your computer. It also sets the website's own "settings column open" preference to closed, if you have never chosen one.
 - The network graph sends a small request to twostrangers.bd itself every 4 seconds while a chat is open. Turn **Network ping graph** off in the popup to stop it. **No IP addresses are shown or collected.** The stranger's IP/ISP is never available.
 - To show the message counts and shared interests, it looks at the chat **on your screen**. It does not store or send your messages.

@@ -86,7 +86,7 @@
 
   const REPO_URL = "https://github.com/zamanshahed/twostrangers-chrome-theme";
   const AUTHOR_URL = "https://github.com/zamanshahed";
-  let host, root, btn, panel, starToast, state = { ...CRX_DEFAULTS };
+  let host, root, btn, panel, starToast, updToast, updBody, updLink, updLaterBtn, updCloseBtn, state = { ...CRX_DEFAULTS };
 
   function build() {
     host = document.createElement("div");
@@ -132,6 +132,27 @@
     stAct.append(stGo, stLater);
     starToast.append(stHd, stP, stAct);
     root.appendChild(starToast);
+
+    // Graceful update-available toast (shown once per new GitHub version when remote > current)
+    updToast = document.createElement("aside");
+    updToast.className = "star-toast";
+    updToast.hidden = true;
+    updToast.setAttribute("role", "status");
+    const uHd = document.createElement("div"); uHd.className = "star-hd";
+    const uTitle = document.createElement("span"); uTitle.textContent = "Update available";
+    updCloseBtn = document.createElement("button"); updCloseBtn.type = "button"; updCloseBtn.className = "star-x";
+    updCloseBtn.textContent = "\u00D7"; updCloseBtn.title = updCloseBtn.ariaLabel = "Dismiss";
+    uHd.append(uTitle, updCloseBtn);
+    updBody = document.createElement("p"); updBody.className = "star-p";
+    const uAct = document.createElement("div"); uAct.className = "star-act";
+    updLink = document.createElement("a"); updLink.className = "star-go";
+    updLink.href = REPO_URL + "#updating"; updLink.target = "_blank"; updLink.rel = "noopener noreferrer";
+    updLink.textContent = "Get update";
+    updLaterBtn = document.createElement("button"); updLaterBtn.type = "button"; updLaterBtn.className = "star-later";
+    updLaterBtn.textContent = "Later";
+    uAct.append(updLink, updLaterBtn);
+    updToast.append(uHd, updBody, uAct);
+    root.appendChild(updToast);
 
     // Graceful on-page footer pill (visible across all non-VS Code themes; VS Code shows it in its Status Bar)
     const pageFoot = document.createElement("footer");
@@ -292,9 +313,28 @@
     if (panel && !panel.hidden) render();
   }
 
+  function checkUpdateToast() {
+    if (!chrome.runtime || !chrome.runtime.sendMessage) return;
+    chrome.runtime.sendMessage({ type: "crxCheckUpdate" }, (info) => {
+      if (chrome.runtime.lastError || !info || !info.available || info.dismissed === info.latest) return;
+      if (!updToast || !updBody) return;
+      updBody.textContent = `Version ${info.latest} is now available on GitHub (you're on v${info.current}). Update to get the latest themes and fixes.`;
+      if (info.url) updLink.href = info.url;
+      const dismiss = () => {
+        updToast.hidden = true;
+        chrome.storage.local.set({ crxUpdate: { ...info, dismissed: info.latest } });
+      };
+      updCloseBtn.onclick = dismiss;
+      updLaterBtn.onclick = dismiss;
+      updLink.onclick = dismiss;
+      updToast.hidden = false;
+    });
+  }
+
   function start() {
     build();
     startStarTimer();
+    checkUpdateToast();
     chrome.storage.sync.get(CRX_DEFAULTS, sync);
     chrome.storage.onChanged.addListener(() => chrome.storage.sync.get(CRX_DEFAULTS, sync));
   }

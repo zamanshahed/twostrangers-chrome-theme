@@ -466,7 +466,21 @@
       `${sel} #rc-end #rc-end-save,${sel} #rc-end #rc-end-fr{background:#2d2d2d !important;border-color:#3c3c3c !important;color:#cccccc !important;margin-right:6px !important;margin-top:2px !important;height:26px !important;font-size:11.5px !important;}` +
       `${sel} #rc-end #rc-end-save:hover,${sel} #rc-end #rc-end-fr:hover{background:#37373d !important;color:#ffffff !important;}` +
       `${sel} #rc-end :is(.end-rep,#rc-end-rep,.danger,button.link){display:inline-block !important;width:auto !important;margin:8px 0 0 !important;padding:2px 0 !important;min-height:0 !important;background:transparent !important;border:0 !important;color:#858585 !important;font-size:11.5px !important;text-align:left !important;}` +
-      `${sel} #rc-end :is(.end-rep,#rc-end-rep,.danger,button.link):hover{color:#f48771 !important;text-decoration:underline;}`
+      `${sel} #rc-end :is(.end-rep,#rc-end-rep,.danger,button.link):hover{color:#f48771 !important;text-decoration:underline;}` +
+      // Modal dialogs ("Who do you want to meet?", Report, Settings, Interests) -> VS Code Modal / Quick Pick style
+      `${sel} dialog{background:#252526 !important;color:#cccccc !important;border:1px solid #454545 !important;border-radius:4px !important;box-shadow:0 8px 32px rgba(0,0,0,.65) !important;padding:18px 20px !important;font-family:"Segoe UI",system-ui,-apple-system,sans-serif !important;}` +
+      `${sel} dialog::backdrop{background:rgba(0,0,0,.55) !important;backdrop-filter:blur(2px) !important;}` +
+      `${sel} dialog :is(h1,h2,h3){font-family:"Segoe UI",system-ui,sans-serif !important;font-size:15px !important;font-weight:500 !important;color:#cccccc !important;margin:0 0 12px !important;}` +
+      `${sel} dialog :is(.scope-opt span,.pick,.set-row,.it-box,.it-bar,.it-row,.card){border-radius:2px !important;background:#2d2d2d !important;border:1px solid #3c3c3c !important;color:#cccccc !important;box-shadow:none !important;font-size:12.5px !important;}` +
+      `${sel} dialog :is(.scope-opt input:checked + span,.scope-opt[aria-pressed="true"],.pick[aria-pressed="true"],.it-pill[aria-pressed="true"]){background:#094771 !important;border-color:#007acc !important;color:#ffffff !important;}` +
+      `${sel} dialog :is(.btn,.btn-primary,.btn-big,.it-go){border-radius:2px !important;min-height:32px !important;height:32px !important;padding:0 14px !important;font-family:"Segoe UI",system-ui,sans-serif !important;font-size:12.5px !important;font-weight:500 !important;background:#0e639c !important;color:#ffffff !important;border:1px solid #1177bb !important;box-shadow:none !important;}` +
+      `${sel} dialog :is(.btn,.btn-primary,.btn-big,.it-go):hover{background:#1177bb !important;box-shadow:none !important;}` +
+      `${sel} dialog .btn-ghost{background:#3a3d41 !important;border-color:#45494e !important;color:#ffffff !important;}` +
+      `${sel} dialog .btn-ghost:hover{background:#45494e !important;border-color:#007acc !important;}` +
+      `${sel} dialog .it-pill{border-radius:2px !important;min-height:28px !important;padding:3px 9px !important;background:#2d2d2d !important;border:1px solid #3c3c3c !important;color:#cccccc !important;font-size:12px !important;font-weight:400 !important;}` +
+      `${sel} dialog :is(input[type="text"],input[type="search"],textarea){border-radius:2px !important;background:#3c3c3c !important;border:1px solid #3c3c3c !important;color:#cccccc !important;font-size:12.5px !important;}` +
+      `${sel} dialog :is(input[type="text"],input[type="search"],textarea):focus{border-color:#007acc !important;outline:none !important;}` +
+      `${sel} dialog :is(.flag,.it-ico,.scope-ico){filter:grayscale(1) contrast(1.15);opacity:.85;}`
     );
   };
 

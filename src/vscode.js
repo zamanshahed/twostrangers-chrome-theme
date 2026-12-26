@@ -70,8 +70,15 @@
     .sb-item:hover{background:#2a2d2e}
     .sb-item.active{background:#37373d;color:#ffffff}
     .sb-item.folder{color:#cccccc;cursor:default}
-    .sb-foot{flex:none;border-top:1px solid #2e2e2f;display:flex;flex-direction:column;max-height:58%;min-height:0}
+    .sb-foot{flex:none;border-top:1px solid #2e2e2f;display:flex;flex-direction:column;max-height:68%;min-height:0}
     .sb-foot .sb-sec-hd{border-top:0;border-bottom:1px solid #2e2e2f}
+    /* ---- Timeline live chat stats (VS Code theme only) ---- */
+    .tl-body{flex:none;padding:6px 10px 8px;background:#252526;border-bottom:1px solid #2e2e2f;font-size:11.5px}
+    .tl-body[hidden]{display:none}
+    .tl-dl{margin:0;display:grid;grid-template-columns:1fr auto;gap:3px 8px;align-items:center}
+    .tl-dl dt{color:#9a9a9a;display:flex;align-items:center;gap:6px;white-space:nowrap}
+    .tl-dl dt::before{content:"";width:5px;height:5px;border-radius:50%;background:#3794ff;opacity:.75;flex:none}
+    .tl-dl dd{margin:0;color:#cccccc;font-family:Consolas,"Cascadia Code",monospace;font-variant-numeric:tabular-nums;text-align:right}
     /* ---- Outline docked Quick Replies (VS Code theme only) ---- */
     .ol-body{display:flex;flex-direction:column;min-height:0;flex:1 1 auto;padding:4px 6px 6px;background:#252526;border-bottom:1px solid #2e2e2f;overflow:hidden}
     .ol-body[hidden]{display:none}
@@ -580,6 +587,9 @@
   let stCopilot, stSeen, stLn, stLang, scmBadge, actExplorerBtn;
   let navBtns = {}, navBadges = {}, decActBtns = [];
   let olHead, olBody, olList, olEmpty, olIn, olMsg, olDrag = null, olMsgT = 0, lastOlJson = "";
+  let tlHead, tlBody, tlV = {}, tlChatsToday = 0, chatStartedAt = 0, chatEndedAt = 0;
+  const tlDay = () => new Date().toISOString().slice(0, 10);
+  const tlMmss = (ms) => { const s = Math.max(0, Math.round(ms / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
   let settings = { ...CRX_DEFAULTS };
   let activeFile = REACT_PRESETS[reactIdx].file;
   let lastSeenRecv = 0, hasUnread = false;
@@ -872,8 +882,14 @@
     // Language indicator
     stLang.textContent = af.lang || "JavaScript JSX";
 
-    // Outline docked Quick Replies
+    // Outline docked Quick Replies & Timeline accordion state
     renderOutlineQuick();
+    if (tlHead && tlBody) {
+      const tlOpen = settings.vscodeTimeline !== false;
+      tlHead.textContent = (tlOpen ? "\u25BE " : "\u25B8 ") + "TIMELINE";
+      tlHead.setAttribute("aria-expanded", String(tlOpen));
+      tlBody.hidden = !tlOpen;
+    }
     updateBackButton();
   }
 
@@ -967,17 +983,35 @@
 
     const list = document.getElementById("rc-msgs");
     const total = list ? list.querySelectorAll(":scope > .msg").length : 0;
+    const sent = list ? list.querySelectorAll(":scope > .msg-me:not(.is-failed):not(.is-stopped)").length : 0;
     const recv = list ? list.querySelectorAll(":scope > .msg-them").length : 0;
+    const chatMsgs = sent + recv;
 
     // Detect a brand-new conversation (new match or new chat ID) and randomize the component/page template
     const firstSys = list ? (list.querySelector(":scope > .msg-system")?.textContent || "").trim() : "";
     const sigMatch = firstSys.match(/Chat\s+([A-Z0-9-]+)/i);
     const nextSig = sigMatch ? sigMatch[1] : "";
+    if (connected && !wasConnected) {
+      chatStartedAt = Date.now();
+      chatEndedAt = 0;
+    } else if (!connected && wasConnected) {
+      chatEndedAt = Date.now();
+    }
     if ((connected && !wasConnected) || (nextSig && nextSig !== convSig)) {
       if (convSig || wasConnected) randomizePresets();
       if (nextSig) convSig = nextSig;
     }
     wasConnected = connected;
+
+    // Update TIMELINE stats (Total, Sent, Received, Today's chats, Time in chat)
+    if (tlV.total) {
+      tlV.total.textContent = String(chatMsgs);
+      tlV.sent.textContent = String(sent);
+      tlV.recv.textContent = String(recv);
+      tlV.today.textContent = String(tlChatsToday);
+      const elapsed = connected && chatStartedAt ? Date.now() - chatStartedAt : chatEndedAt && chatStartedAt ? chatEndedAt - chatStartedAt : 0;
+      tlV.time.textContent = chatStartedAt ? tlMmss(elapsed) + (connected ? "" : " (ended)") : "-";
+    }
 
     const startOff = (settings.vscodeTemplate || "react") === "html" ? 9 : 8;
     stLn.textContent = `Ln ${startOff + total + 1}, Col 1`;
@@ -1010,8 +1044,8 @@
     if (recv === 0) hasUnread = false;
     lastSeenRecv = recv;
 
-    scmBadge.textContent = String(total);
-    scmBadge.hidden = total === 0;
+    scmBadge.textContent = String(chatMsgs);
+    scmBadge.hidden = chatMsgs === 0;
 
     // Sync logged-in site navigation rail (#v-in > .nav) into the VS Code Activity Bar as monochrome gray icons
     const vIn = document.getElementById("v-in");
@@ -1030,7 +1064,7 @@
       if (badge && real) {
         const bEl = real.querySelector(".badge, .nav-badge, .cnt, b, em");
         const txt = bEl && !bEl.hidden ? bEl.textContent.trim() : "";
-        const n = tabId === "chat" && !txt && total > 0 ? String(total) : txt;
+        const n = tabId === "chat" ? (chatMsgs > 0 ? String(chatMsgs) : "") : txt;
         badge.textContent = n;
         badge.hidden = !n || n === "0";
       }
@@ -1281,9 +1315,26 @@
     });
     olBody.append(olList, olEmpty, olForm, olMsg);
 
-    const tlHead = document.createElement("button"); tlHead.type = "button"; tlHead.className = "sb-sec-hd";
-    tlHead.textContent = "\u25B8 TIMELINE";
-    sbFoot.append(olHead, olBody, tlHead);
+    tlHead = document.createElement("button"); tlHead.type = "button"; tlHead.className = "sb-sec-hd";
+    tlHead.textContent = "\u25BE TIMELINE";
+    tlHead.title = "Session stats (click to expand/collapse)";
+    tlHead.addEventListener("click", () => chrome.storage.sync.set({ vscodeTimeline: settings.vscodeTimeline === false }));
+    tlBody = document.createElement("div"); tlBody.className = "tl-body";
+    const tlDl = document.createElement("dl"); tlDl.className = "tl-dl";
+    [
+      ["Total messages", "total"],
+      ["Sent", "sent"],
+      ["Received", "recv"],
+      ["Today's chats", "today"],
+      ["Time in chat", "time"]
+    ].forEach(([lbl, key]) => {
+      const dt = document.createElement("dt"); dt.textContent = lbl;
+      const dd = document.createElement("dd"); dd.textContent = key === "time" ? "-" : "0";
+      tlDl.append(dt, dd);
+      tlV[key] = dd;
+    });
+    tlBody.appendChild(tlDl);
+    sbFoot.append(olHead, olBody, tlHead, tlBody);
     sb.append(sbHd, sideWorkspace, sideTree, sbFoot);
 
     // Editor Header (Tabs + Breadcrumbs with Back/Close button for side panels)
@@ -1356,14 +1407,25 @@
     updateTelemetry();
   }
 
+  function readTodayStats() {
+    chrome.storage.local.get({ crxStats: { day: "", chats: 0, secs: 0 } }, (r) => {
+      const s = r && r.crxStats;
+      tlChatsToday = s && s.day === tlDay() ? (s.chats || 0) : 0;
+    });
+  }
+
   function start() {
     build();
+    readTodayStats();
     new MutationObserver(renderChrome).observe(document.documentElement, {
       attributes: true,
       attributeFilter: ["data-crx-theme", "data-crx-vscode-tpl"]
     });
     chrome.storage.sync.get(CRX_DEFAULTS, sync);
-    chrome.storage.onChanged.addListener(() => chrome.storage.sync.get(CRX_DEFAULTS, sync));
+    chrome.storage.onChanged.addListener((ch, area) => {
+      if (area === "local" && ch.crxStats) readTodayStats();
+      else chrome.storage.sync.get(CRX_DEFAULTS, sync);
+    });
     setInterval(updateTelemetry, 800);
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();

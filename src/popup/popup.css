@@ -1,5 +1,13 @@
 body{width:280px;margin:0;padding:12px;font:13px system-ui,sans-serif;color:#10231b}
-h1{font-size:14px;margin:0 0 8px}
+h1{font-size:14px;margin:0 0 8px;display:flex;align-items:baseline;justify-content:space-between}
+.ver{font-size:11px;font-weight:500;color:#5d6f66}
+.upd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 8px;padding:7px 9px;background:#e3f3ec;border:1px solid #9fd4be;border-radius:6px;font-size:11.5px;color:#0b3d2c}
+.upd[hidden]{display:none}
+.upd-act{display:flex;align-items:center;gap:6px;flex:none}
+.upd a{color:#006a4e;font-weight:700;text-decoration:none}
+.upd a:hover{text-decoration:underline}
+.upd button{border:0;background:transparent;color:#5d6f66;cursor:pointer;font-size:14px;line-height:1;padding:0 2px}
+.upd button:hover{color:#10231b}
 h2{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:#5d6f66;margin:10px 0 4px}
 .row{display:flex;gap:8px;align-items:center;padding:5px 6px;border-radius:6px;cursor:pointer}
 .row:hover{background:#eef5f1}

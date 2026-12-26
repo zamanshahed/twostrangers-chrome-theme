@@ -18,6 +18,7 @@
     pagerW: 0, // custom width in px from dragging the pager resizer; 0 = use pagerSize preset
     vscodeTemplate: "react", // "react" (React.js component) | "html" (HTML file)
     vscodeSidebar: true,
+    vscodeTimeline: true,
     showSwitcher: true,
     quickReplies: [],
     keys: { next: "Alt+N", focus: "Alt+I", focusAlt: "/", theme: "Alt+T", report: "Alt+R" }

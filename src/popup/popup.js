@@ -1,4 +1,24 @@
 const list = document.getElementById("list");
+const verEl = document.getElementById("ver");
+const updBox = document.getElementById("upd");
+const updV = document.getElementById("upd-v");
+const updGo = document.getElementById("upd-go");
+const updX = document.getElementById("upd-x");
+if (verEl && chrome.runtime && chrome.runtime.getManifest) {
+  verEl.textContent = "v" + chrome.runtime.getManifest().version;
+}
+if (chrome.runtime && chrome.runtime.sendMessage) {
+  chrome.runtime.sendMessage({ type: "crxCheckUpdate" }, (info) => {
+    if (!info || !info.available || info.dismissed === info.latest) return;
+    updV.textContent = "v" + info.latest;
+    if (info.url) updGo.href = info.url;
+    updBox.hidden = false;
+    updX.addEventListener("click", () => {
+      updBox.hidden = true;
+      chrome.storage.local.set({ crxUpdate: { ...info, dismissed: info.latest } });
+    });
+  });
+}
 const sc = document.getElementById("sc");
 const af = document.getElementById("af");
 const ac = document.getElementById("ac");
