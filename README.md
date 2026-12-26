@@ -27,6 +27,8 @@ A free browser extension that gives **[twostrangers.bd](https://twostrangers.bd/
 
 - **10 themes** (plus "Site default" for the original look). **Glitch (cyberpunk)** is the default. See [Themes](#themes).
 - **Connection boxes:** separate boxes for the stranger's country, this chat (timer, messages sent / received / total), your network quality, and daily stats. Each box can be **minimized** and **dragged anywhere**.
+- **Quick replies:** save commonly typed lines in their own separate, draggable, resizable panel (with its own toggle button, independent of the `i` connection boxes) — easy to add, delete, drag-and-drop to sort, grows up to viewport height, and sends directly with a single click.
+- **Auto-capitalize replies:** automatically capitalizes the first letter of your replies as you type (skips URLs and IME typing like Bangla).
 - **Keyboard shortcuts:** jump to the next stranger, focus the message box, switch theme, all without touching the mouse.
 - **Auto-focus:** the message box is focused for you the moment a stranger connects.
 - **Bigger emoji:** emoji-only messages show with no bubble, a bit larger.
@@ -90,11 +92,12 @@ Open **[twostrangers.bd](https://twostrangers.bd/)**. The **Glitch (cyberpunk)**
 
 - **Pick a theme or change options:** click the extension's toolbar button (the popup above). Changes apply live and are remembered.
 - **Quick theme switching on the page:** click the small **`>_`** button at the bottom-left of the page. It opens the theme list and a few options.
-- **Connection boxes:** during a chat, four boxes sit on either side of the chat (**Stranger** and **This chat** on the left, **Your network** and **Today** on the right).
+- **Connection & quick reply boxes:** during a chat, draggable boxes sit on either side of the chat (**Stranger**, **This chat**, and **Quick replies** on the left; **Your network** and **Today** on the right).
+  - **Quick replies:** a separate, resizable panel with its own lightning toggle button next to **`i`** (so hiding connection details with **`i`** never hides Quick replies). Type a line at the bottom and press `Enter` (or click `+`) to save it. Click any saved line to send it immediately, drag lines to reorder them (or use `Alt` + `↑`/`↓`), click `×` to delete, or drag the bottom-right corner to resize (double-click the corner to reset).
   - **Minimize** a box with the **–** button in its corner (it becomes **+** to expand again). The boxes below it move up.
   - **Move** a box by dragging its title bar anywhere on the screen. With the keyboard, focus a title bar and use the arrow keys (hold `Shift` for bigger steps).
   - **Put it back** by double-clicking its title bar.
-  - Your layout is remembered. The **`i`** button at the top-right hides or shows all the boxes.
+  - Your layout is remembered. The **`i`** button at the top-right hides or shows the connection boxes, and the lightning button next to it hides or shows Quick replies independently.
   - On narrow windows (under about 1250 px) there is no room beside the chat, so the boxes open stacked from a small edge tab instead (they can still be minimized, but not dragged).
 
   ![Boxes rearranged: one dragged into the chat area, two minimized](docs/images/chat-boxes-custom.png)
@@ -171,6 +174,8 @@ All of these are in the toolbar popup (and most in the on-page `>_` menu). They 
 | **Cyberpunk background** | On/off. A faint animated grid and glow behind the page on the same five themes |
 | **Pager window size** | Compact, Small, Normal, Large, Huge (pager themes only), or drag the handle |
 | **Show connection boxes** | On/off |
+| **Show quick replies box** | On/off (saved one-click lines, independent of connection boxes) |
+| **Auto-capitalize replies** | On/off. Capitalizes the first letter of replies in `#rc-text` / `#dm-text` |
 | **Network ping graph** | On/off. Measures a request to twostrangers.bd itself, nothing else |
 | **Show theme button on the page** | On/off for the little `>_` button |
 
@@ -186,6 +191,7 @@ Your settings are kept (they are stored in your browser profile, not in the fold
 
 ## What's new
 
+- **0.9.0:** auto-capitalizes the first letter of replies as you type (skips URLs and IME input); new separate, resizable **Quick replies** panel (with its own toggle button independent of `i`, auto-growing up to viewport height) to save commonly typed lines with add, delete, drag-and-drop sorting, and one-click send.
 - **0.8.3:** messages the site blocks look blocked again; the site's own settings button works (our extra gear is gone); `Esc` on our menus no longer reaches the site's "Next"; correct "Sent" count and interests; `Alt` + `N` also starts a chat from the logged-in home page; Pager themes no longer cover the chat on touch screens.
 - **0.8.2:** works with the website's new Bangladesh home page: in the Pager themes the scenery no longer covers the text, and the retro themes keep the drawings' round shapes.
 - **0.8.x:** emoji-only messages have no bubble and are larger; the popup says "connection boxes".
@@ -216,7 +222,7 @@ A fuller log with the technical details is in [`docs/PLAN.md`](docs/PLAN.md).
 
 - The extension only runs on `https://twostrangers.bd/*`.
 - It **collects nothing**. No analytics, no accounts, no servers of its own. The only request it makes is the network check below.
-- Your choices (theme, shortcuts, ...) are saved with the browser's own extension storage (`storage` permission). Chat stats ("chats today", average length) stay on your computer. It also sets the website's own "settings column open" preference to closed, if you have never chosen one.
+- Your choices (theme, shortcuts, saved quick replies, ...) are saved with the browser's own extension storage (`storage` permission). Chat stats ("chats today", average length) stay on your computer. It also sets the website's own "settings column open" preference to closed, if you have never chosen one.
 - The network graph sends a small request to twostrangers.bd itself every 4 seconds while a chat is open. Turn **Network ping graph** off in the popup to stop it. **No IP addresses are shown or collected.** The stranger's IP/ISP is never available.
 - To show the message counts and shared interests, it looks at the chat **on your screen**. It does not store or send your messages.
 - It never sends messages or clicks "Next" on its own; shortcuts only press the buttons you could press yourself.
@@ -226,9 +232,9 @@ A fuller log with the technical details is in [`docs/PLAN.md`](docs/PLAN.md).
 ```
 src/           the extension (load this folder unpacked)
   manifest.json   Manifest V3
-  content.js      applies the theme, shortcuts, settings column default, new-message tagging
+  content.js      applies the theme, shortcuts, auto-capitalize, settings column default, new-message tagging
   themes.js       theme registry + CSS builder
-  panel.js        connection boxes (draggable, minimizable)
+  panel.js        connection boxes and quick replies box (draggable, minimizable)
   switcher.js     the on-page ">_" theme button
   bgfx.js         animated background
   resizer.js      pager drag-to-resize handle

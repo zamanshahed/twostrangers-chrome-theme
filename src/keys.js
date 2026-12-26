@@ -10,6 +10,7 @@
     showPanel: true,
     showQuick: true,
     panelOpen: true,
+    quickOpen: true,
     bgFx: true,
     netPing: true,
     textScale: 100,

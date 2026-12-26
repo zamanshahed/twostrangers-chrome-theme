@@ -12,8 +12,13 @@
     .layer[hidden]{display:none}
     .sheet{display:contents}
     .sheet[hidden]{display:none !important}
+    .qsheet{display:contents}
+    .qsheet[hidden]{display:none !important}
     .tab{position:fixed;right:14px;top:14px;pointer-events:auto;width:34px;height:34px;border:1px solid var(--line,#555);background:var(--card,#111);color:var(--green,#3f3);
-      cursor:pointer;font:700 15px var(--font,monospace);border-radius:var(--radius,8px);padding:0;transition:transform .15s ease,box-shadow .2s ease}
+      cursor:pointer;font:700 15px var(--font,monospace);border-radius:var(--radius,8px);padding:0;display:grid;place-items:center;transition:transform .15s ease,box-shadow .2s ease}
+    .tab[hidden]{display:none}
+    .tab.qrtab{right:54px}
+    .tab.qrtab svg{width:17px;height:17px;display:block}
     .tab:hover{box-shadow:0 0 14px color-mix(in srgb,var(--green,#3f3) 60%,transparent)}
     .tab:active{transform:scale(.9)}
     .tab:hover,.tab:focus-visible{outline:2px solid var(--green,#3f3);outline-offset:2px}
@@ -32,6 +37,15 @@
     .mb:hover,.mb:focus-visible{color:var(--green,#3f3);border-color:var(--green,#3f3);outline:none}
     .bd{padding:10px 12px 12px;max-height:calc(100vh - 90px);overflow:auto}
     .box.min .bd{display:none}
+    .box[data-id="quick"]{display:flex;flex-direction:column}
+    .box[data-id="quick"] .bd{display:flex;flex-direction:column;flex:1 1 auto;min-height:0;max-height:none;overflow:hidden;position:relative;padding-bottom:14px}
+    .box[data-id="quick"].min .bd{display:none}
+    .qr-rz{position:absolute;right:2px;bottom:2px;width:14px;height:14px;cursor:nwse-resize;touch-action:none;opacity:.55;
+      background:linear-gradient(135deg,transparent 42%,var(--muted,#999) 42%,var(--muted,#999) 54%,transparent 54%,transparent 70%,var(--muted,#999) 70%,var(--muted,#999) 82%,transparent 82%)}
+    .qr-rz:hover,.box.resizing .qr-rz{opacity:1;
+      background:linear-gradient(135deg,transparent 42%,var(--green,#3f3) 42%,var(--green,#3f3) 54%,transparent 54%,transparent 70%,var(--green,#3f3) 70%,var(--green,#3f3) 82%,transparent 82%)}
+    .box.resizing{box-shadow:0 12px 34px #000a,0 0 0 1px var(--green,#3f3);animation:none;user-select:none}
+    .box.min .qr-rz,.layer.narrow .qr-rz{display:none}
     .dot.on{animation:crxP-pulse 1.6s ease-in-out infinite}
     @keyframes crxP-pulse{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--green-2,#3f3) 55%,transparent)}50%{box-shadow:0 0 0 4px color-mix(in srgb,var(--green-2,#3f3) 0%,transparent)}}
     @media (prefers-reduced-motion:reduce){.box{animation:none}.tab{transition:none}.dot.on{animation:none}}
@@ -61,9 +75,9 @@
     .spark .fail{stroke:var(--red,#e55);stroke-width:1.5;vector-effect:non-scaling-stroke}
     .netnote{color:var(--muted,#999);font-size:10.5px;margin-top:4px}
     /* ---- quick replies: saved one-click lines with drag-and-drop sort ---- */
-    .qr-list{display:flex;flex-direction:column;gap:4px;max-height:210px;overflow-y:auto;margin-bottom:8px;scrollbar-width:thin;scrollbar-color:var(--line,#555) transparent}
+    .qr-list{display:flex;flex-direction:column;gap:4px;flex:1 1 auto;min-height:0;overflow-y:auto;margin-bottom:8px;scrollbar-width:thin;scrollbar-color:var(--line,#555) transparent}
     .qr-list:empty{display:none}
-    .qr-empty{color:var(--muted,#999);font-size:11px;margin-bottom:8px}
+    .qr-empty{color:var(--muted,#999);font-size:11px;margin-bottom:8px;flex:none}
     .qr-empty[hidden]{display:none}
     .qr-row{display:flex;align-items:center;gap:4px;border:1px solid var(--line,#444);border-radius:var(--radius,6px);
       background:color-mix(in srgb,var(--ink,#eee) 4%,transparent);transition:border-color .14s ease,background .14s ease,opacity .14s ease}
@@ -81,23 +95,25 @@
     .qr-del{flex:none;width:22px;height:22px;margin-right:3px;padding:0;border:0;border-radius:var(--radius,4px);background:transparent;
       color:var(--muted,#999);cursor:pointer;font:700 14px/1 var(--font,monospace);display:grid;place-items:center}
     .qr-del:hover,.qr-del:focus-visible{color:var(--red,#e55);background:color-mix(in srgb,var(--red,#e55) 14%,transparent);outline:none}
-    .qr-form{display:flex;gap:4px}
+    .qr-form{display:flex;gap:4px;flex:none}
     .qr-in{flex:1;min-width:0;padding:5px 7px;border:1px solid var(--line,#555);border-radius:var(--radius,6px);
       background:var(--soft,var(--bg,#0a0a0a));color:var(--ink,#eee);font:12px/1.3 var(--font,ui-monospace,Consolas,monospace)}
     .qr-in:focus{outline:none;border-color:var(--green,#3f3)}
     .qr-add{flex:none;width:28px;padding:0;border:1px solid var(--line,#555);border-radius:var(--radius,6px);background:transparent;
       color:var(--green,#3f3);cursor:pointer;font:700 16px/1 var(--font,monospace)}
     .qr-add:hover,.qr-add:focus-visible{border-color:var(--green,#3f3);background:color-mix(in srgb,var(--green,#3f3) 14%,transparent);outline:none}
-    .qr-msg{margin-top:5px;font-size:10.5px;color:var(--muted,#999)}
+    .qr-msg{margin-top:5px;font-size:10.5px;color:var(--muted,#999);flex:none}
     .qr-msg.warn{color:var(--red,#e55)}
     .qr-msg[hidden]{display:none}
-    /* Not enough room beside the chat: no floating boxes. A small edge tab opens them stacked, as a sheet. */
+    /* Not enough room beside the chat: no floating boxes. Small edge tabs open each panel as a sheet. */
     .layer.narrow .tab{right:0;top:46%;width:30px;height:40px;border-right:0;border-radius:8px 0 0 8px;opacity:.9}
+    .layer.narrow .tab.qrtab{right:0;top:calc(46% + 46px)}
     .layer.narrow.side .tab{right:336px}
-    .layer.narrow .sheet{display:flex;flex-direction:column;gap:8px;position:fixed;left:8px;right:8px;top:74px;max-width:440px;margin:0 auto;
+    .layer.narrow .sheet,.layer.narrow .qsheet{display:flex;flex-direction:column;gap:8px;position:fixed;left:8px;right:8px;top:74px;max-width:440px;margin:0 auto;
       max-height:calc(100vh - 160px);max-height:calc(100dvh - 160px);overflow:auto;pointer-events:auto}
-    .layer.narrow.side .sheet{right:344px}
+    .layer.narrow.side .sheet,.layer.narrow.side .qsheet{right:344px}
     .layer.narrow .box{position:static;width:auto;flex:none}
+    .layer.narrow .box[data-id="quick"]{max-height:calc(100vh - 160px);max-height:calc(100dvh - 160px)}
     .layer.narrow .hd{cursor:default}
     :host-context(html[data-crx-theme^="pager"]) .box{border-radius:10px;border-width:3px;box-shadow:0 0 0 4px #17191d,0 0 0 6px #3b3e46,0 10px 30px #0008}
   `;
@@ -169,8 +185,8 @@
   }
 
   let settings = { ...CRX_DEFAULTS };
-  let host, layer, sheetEl, tab, V = {};
-  let narrowOpen = false; // sheet state on narrow windows (not saved: it starts closed every time)
+  let host, layer, sheetEl, qrSheetEl, tab, qrTab, V = {};
+  let narrowOpen = false, narrowQrOpen = false; // sheet states on narrow windows (not saved: start closed every time)
 
   // ---------- boxes: layout state ----------
   // Default homes: Stranger + This chat + Quick replies stack in the gutter LEFT of the chat, Network + Today in the gutter RIGHT.
@@ -182,10 +198,10 @@
     { id: "net", title: "Your network", side: "r", group: "panel" },
     { id: "today", title: "Today", side: "r", group: "panel" }
   ];
-  const BOXW = 232, GAP = 12;
-  const lay = {}; BOXES.forEach((b) => { lay[b.id] = { min: false, pos: null, z: 1 }; });
+  const BOXW = 232, GAP = 12, QR_MIN_W = 200, QR_MAX_W = 560, QR_MIN_H = 140;
+  const lay = {}; BOXES.forEach((b) => { lay[b.id] = { min: false, pos: null, size: null, z: 1 }; });
   const BOX = {};
-  let zTop = 1, drag = null, lastPos = "", isNarrow = false;
+  let zTop = 1, drag = null, rz = null, lastPos = "", isNarrow = false;
   let saveT = 0;
   function saveLay() { clearTimeout(saveT); saveT = setTimeout(() => chrome.storage.local.set({ crxBoxes: lay }), 150); }
 
@@ -321,7 +337,16 @@
     layer = document.createElement("div"); layer.className = "layer"; layer.hidden = true;
     layer.setAttribute("role", "complementary"); layer.setAttribute("aria-label", "Connection details");
     tab = document.createElement("button"); tab.className = "tab"; tab.textContent = "i"; tab.title = "Connection details";
+    qrTab = document.createElement("button"); qrTab.className = "tab qrtab"; qrTab.title = qrTab.ariaLabel = "Quick replies";
+    const qrSvg = document.createElementNS(svgNS, "svg");
+    qrSvg.setAttribute("viewBox", "0 0 24 24"); qrSvg.setAttribute("aria-hidden", "true");
+    const qrPath = document.createElementNS(svgNS, "path");
+    qrPath.setAttribute("d", "M13 2L4 14h7l-1 8 9-12h-7l1-8z");
+    qrPath.setAttribute("fill", "none"); qrPath.setAttribute("stroke", "currentColor");
+    qrPath.setAttribute("stroke-width", "2.1"); qrPath.setAttribute("stroke-linejoin", "round");
+    qrSvg.appendChild(qrPath); qrTab.appendChild(qrSvg);
     sheetEl = document.createElement("div"); sheetEl.className = "sheet";
+    qrSheetEl = document.createElement("div"); qrSheetEl.className = "qsheet";
 
     // box: Stranger
     let body = makeBox(BOXES[0]);
@@ -364,7 +389,44 @@
     V.qrIn.addEventListener("keydown", (e) => {
       if (e.key === "Escape") { V.qrIn.blur(); e.preventDefault(); e.stopPropagation(); }
     });
-    body.append(V.qrList, V.qrEmpty, qrForm, V.qrMsg);
+    const qrRz = document.createElement("div");
+    qrRz.className = "qr-rz";
+    qrRz.title = "Drag to resize \u00b7 Double-click to reset size";
+    qrRz.setAttribute("aria-hidden", "true");
+    qrRz.addEventListener("pointerdown", (e) => {
+      if (e.button !== 0 || isNarrow) return;
+      const boxEl = BOX.quick.el;
+      const r = boxEl.getBoundingClientRect();
+      rz = { sx: e.clientX, sy: e.clientY, w: r.width, h: r.height, left: r.left, top: r.top };
+      lay.quick.z = ++zTop;
+      qrRz.setPointerCapture(e.pointerId);
+      boxEl.classList.add("resizing");
+      e.preventDefault(); e.stopPropagation();
+    });
+    qrRz.addEventListener("pointermove", (e) => {
+      if (!rz) return;
+      const maxW = Math.min(QR_MAX_W, Math.max(QR_MIN_W, innerWidth - rz.left - 8));
+      const maxH = Math.max(QR_MIN_H, innerHeight - rz.top - 10);
+      const nw = Math.round(Math.max(QR_MIN_W, Math.min(maxW, rz.w + (e.clientX - rz.sx))));
+      const nh = Math.round(Math.max(QR_MIN_H, Math.min(maxH, rz.h + (e.clientY - rz.sy))));
+      lay.quick.size = [nw, nh];
+      layout();
+    });
+    const endRz = () => {
+      if (!rz) return;
+      rz = null;
+      BOX.quick.el.classList.remove("resizing");
+      saveLay();
+    };
+    qrRz.addEventListener("pointerup", endRz);
+    qrRz.addEventListener("pointercancel", endRz);
+    qrRz.addEventListener("dblclick", (e) => {
+      if (isNarrow) return;
+      lay.quick.size = null;
+      layout(); saveLay();
+      e.stopPropagation();
+    });
+    body.append(V.qrList, V.qrEmpty, qrForm, V.qrMsg, qrRz);
 
     // box: Your network (signal bars, sparkline = live ping graph, and the numbers behind it)
     body = makeBox(BOXES[3]);
@@ -394,18 +456,26 @@
     note.textContent = "Their IP and ISP are not available: the site never shares them.";
     body.append(dl3, note);
 
-    BOXES.forEach((b) => sheetEl.append(BOX[b.id].el));
-    layer.append(sheetEl, tab);
+    BOXES.forEach((b) => (b.group === "quick" ? qrSheetEl : sheetEl).append(BOX[b.id].el));
+    layer.append(sheetEl, qrSheetEl, tab, qrTab);
     root.append(layer);
 
     tab.addEventListener("click", () => {
-      if (isNarrow) { narrowOpen = !narrowOpen; render(); }
+      if (isNarrow) { narrowOpen = !narrowOpen; if (narrowOpen) narrowQrOpen = false; render(); }
       else chrome.storage.sync.set({ panelOpen: !settings.panelOpen });
+    });
+    qrTab.addEventListener("click", () => {
+      if (isNarrow) { narrowQrOpen = !narrowQrOpen; if (narrowQrOpen) narrowOpen = false; render(); }
+      else chrome.storage.sync.set({ quickOpen: !settings.quickOpen });
     });
     // Esc, or a tap outside, closes the narrow sheet
     // on window + stopPropagation: the site's own Esc (on document) means "Next stranger"
-    window.addEventListener("keydown", (e) => { if (e.key === "Escape" && narrowOpen) { narrowOpen = false; render(); e.preventDefault(); e.stopPropagation(); } }, true);
-    document.addEventListener("pointerdown", (e) => { if (narrowOpen && !e.composedPath().includes(host)) { narrowOpen = false; render(); } }, true);
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && (narrowOpen || narrowQrOpen)) { narrowOpen = false; narrowQrOpen = false; render(); e.preventDefault(); e.stopPropagation(); }
+    }, true);
+    document.addEventListener("pointerdown", (e) => {
+      if ((narrowOpen || narrowQrOpen) && !e.composedPath().includes(host)) { narrowOpen = false; narrowQrOpen = false; render(); }
+    }, true);
     addEventListener("resize", () => render());
     addEventListener("online", render);
     addEventListener("offline", render);
@@ -476,7 +546,7 @@
     }
     rowEl.classList.add("sent");
     setTimeout(() => rowEl.classList.remove("sent"), 450);
-    if (isNarrow && narrowOpen) { narrowOpen = false; render(); }
+    if (isNarrow && narrowQrOpen) { narrowQrOpen = false; render(); }
     if (!el.disabled) el.focus({ preventScroll: true });
   }
 
@@ -587,15 +657,24 @@
       const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
       BOXES.forEach((d) => {
         const el = BOX[d.id].el;
-        if (el.hidden) return;
+        const wrap = d.group === "quick" ? qrSheetEl : sheetEl;
+        if (el.hidden || wrap.hidden) return;
         const L = lay[d.id];
+        const isQ = d.id === "quick";
+        const w = (isQ && L.size) ? clamp(L.size[0], QR_MIN_W, Math.min(QR_MAX_W, innerWidth - 16)) : BOXW;
         let x, yy;
-        if (L.pos) { x = clamp(L.pos[0], 0, innerWidth - BOXW); yy = clamp(L.pos[1], 0, innerHeight - 34); }
+        if (L.pos) { x = clamp(L.pos[0], 0, Math.max(0, innerWidth - w)); yy = clamp(L.pos[1], 0, innerHeight - 34); }
         else {
-          x = d.side === "l" ? Math.max(0, r.left - GAP - BOXW) : Math.min(innerWidth - BOXW, r.right + GAP);
+          x = d.side === "l" ? Math.max(8, r.left - GAP - w) : Math.min(innerWidth - w, r.right + GAP);
           yy = y[d.side]; y[d.side] += el.offsetHeight + 10;
         }
-        css += `.box[data-id="${d.id}"]{left:${Math.round(x)}px;top:${Math.round(yy)}px;z-index:${L.z || 1}}`;
+        let extra = "";
+        if (isQ) {
+          const maxH = Math.max(QR_MIN_H, Math.round(innerHeight - yy - 12));
+          extra = `;width:${Math.round(w)}px;max-height:${maxH}px`;
+          if (!L.min && L.size) extra += `;height:${Math.round(clamp(L.size[1], QR_MIN_H, maxH))}px`;
+        }
+        css += `.box[data-id="${d.id}"]{left:${Math.round(x)}px;top:${Math.round(yy)}px;z-index:${L.z || 1}${extra}}`;
       });
     }
     if (css !== lastPos) { lastPos = css; posSheet.replaceSync(css); }
@@ -608,6 +687,8 @@
     const wantQuick = !!settings.showQuick;
     layer.hidden = !((wantPanel || wantQuick) && chat && !chat.hidden);
     if (layer.hidden) return;
+    tab.hidden = !wantPanel;
+    qrTab.hidden = !wantQuick;
     BOXES.forEach((d) => { BOX[d.id].el.hidden = d.group === "quick" ? !wantQuick : !wantPanel; });
     const pager = (document.documentElement.getAttribute("data-crx-theme") || "").startsWith("pager");
     // With the site's settings column showing (non-pager), the right edge is taken: put the compact tab left of it.
@@ -615,8 +696,9 @@
     isNarrow = !roomOk(chatRect());
     layer.classList.toggle("narrow", isNarrow);
     layer.classList.toggle("side", isNarrow && sideOn);
-    sheetEl.hidden = isNarrow ? !narrowOpen : !settings.panelOpen;
-    if (sheetEl.hidden) return;
+    sheetEl.hidden = !wantPanel || (isNarrow ? !narrowOpen : !settings.panelOpen);
+    qrSheetEl.hidden = !wantQuick || (isNarrow ? !narrowQrOpen : !settings.quickOpen);
+    if (sheetEl.hidden) { if (!qrSheetEl.hidden) layout(); return; }
     const now = Date.now();
     const cc = country();
     // The site only shows a country when it differs from yours; otherwise (same or unknown) fall back to Bangladesh.
@@ -671,6 +753,7 @@
         const v = r.crxBoxes && r.crxBoxes[d.id]; if (!v) return;
         lay[d.id].min = !!v.min;
         lay[d.id].pos = Array.isArray(v.pos) && v.pos.length === 2 && v.pos.every(Number.isFinite) ? v.pos : null;
+        lay[d.id].size = Array.isArray(v.size) && v.size.length === 2 && v.size.every(Number.isFinite) ? v.size : null;
         lay[d.id].z = Number.isFinite(v.z) ? v.z : 1; zTop = Math.max(zTop, lay[d.id].z);
         paintBox(d.id);
       });
