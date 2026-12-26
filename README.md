@@ -158,6 +158,12 @@ The **VS Code (Dark+) [Beta]** theme transforms twostrangers.bd into a realistic
 - **Native IDE panels:** Quick replies dock into the left Explorer's collapsible **`OUTLINE`** section; the **`i`** button toggles a docked right **`INSPECTOR`** sidebar with collapsible accordion sections; logged-in navigation (`Strangers`, `Friends`, `Messages`, `Me`) moves into the Activity Bar as monochrome gray icons with a breadcrumbs **Back / Close** button; Title Bar shows live status/online count, 1-click **Report** flag, and **Maximize** (`□` / `❐`) fullscreen toggle.
 - **VS Code Welcome page:** the logged-in starting screen is styled as VS Code's Get Started / Welcome page with all buttons and friends list intact.
 
+![VS Code (Dark+) [Beta] React.js component layout with docked OUTLINE quick replies and INSPECTOR sidebar](docs/images/chat-vscode-react.png)
+
+| | |
+|---|---|
+| ![VS Code HTML5 layout](docs/images/chat-vscode-html.png)<br>**VS Code (Dark+) [Beta] — HTML5 layout** | ![VS Code Welcome page](docs/images/home-vscode.png)<br>**VS Code (Dark+) [Beta] — Welcome page** |
+
 The terminal and pager themes show messages like a command line (`>` for the stranger, `$` for you) and use a blinking block cursor in the message box. Emoji-only messages never get a prefix or a bubble.
 
 | | |
@@ -167,7 +173,7 @@ The terminal and pager themes show messages like a command line (`>` for the str
 | ![90s](docs/images/home-term-90s.png)<br>**90s (DOS blue)** | ![Terminal Paper](docs/images/home-term-paper.png)<br>**Terminal Paper (light)** |
 | ![Midnight](docs/images/home-midnight.png)<br>**Midnight** | ![Sunset](docs/images/home-sunset.png)<br>**Sunset** |
 | ![Pager LCD](docs/images/home-pager-lcd.png)<br>**Pager LCD (classic)** | ![Pager Backlight](docs/images/home-pager-night.png)<br>**Pager Backlight (teal)** |
-| ![Site default](docs/images/home-default.png)<br>**Site default** | |
+| ![Site default](docs/images/home-default.png)<br>**Site default** | ![VS Code (Dark+) [Beta]](docs/images/home-vscode.png)<br>**VS Code (Dark+) [Beta]** |
 
 The Pager themes turn the page into a small device screen. Drag the handle on its right edge to resize it, or pick a size in the popup. The connection boxes sit on either side of the device. The `>_` menu also has **Open as separate window**, which shows the pager in its own small browser window without tabs. In the pager, a chat looks like this:
 
