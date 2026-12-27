@@ -234,6 +234,131 @@
   const watch = () => ready.observe(document.documentElement, { subtree: true, attributes: true, attributeFilter: ["disabled"] });
   if (document.documentElement) watch(); else document.addEventListener("DOMContentLoaded", watch);
 
+  // ---------- Quick-reply human-like typing ----------
+  // Types a quick reply character-by-character into #rc-text / #dm-text with natural random
+  // keystroke timing, preserves exact casing/text (bypassing autoCap), and leaves the input
+  // focused so the user can press Enter to send. Clicking the active reply again, typing manually,
+  // pressing Escape, or disconnecting cancels immediately.
+  let quickTyping = false;
+  let activeQuickJob = null;
+
+  function splitGraphemes(str) {
+    if (typeof Intl !== "undefined" && Intl.Segmenter) {
+      const seg = new Intl.Segmenter(undefined, { granularity: "grapheme" });
+      return Array.from(seg.segment(str), (s) => s.segment);
+    }
+    return Array.from(str);
+  }
+
+  function triRand(min, max) {
+    return min + (max - min) * ((Math.random() + Math.random()) / 2);
+  }
+
+  function keystrokeDelay(ch, prev, pace) {
+    let ms;
+    if (ch === prev) {
+      ms = triRand(65, 130);
+    } else if (ch === " ") {
+      if (prev && /[.!?]/.test(prev)) ms = triRand(240, 460);
+      else ms = triRand(115, 230) + (Math.random() < 0.18 ? triRand(130, 300) : 0);
+    } else if (/[.,!?;:'"()\-/@#$%^&*+=]/.test(ch)) {
+      ms = triRand(150, 300);
+    } else if (/[0-9]/.test(ch)) {
+      ms = triRand(145, 290);
+    } else if (ch.length > 1 || /[^\x00-\x7F]/.test(ch)) {
+      ms = triRand(175, 340);
+    } else if (ch !== ch.toLowerCase() && ch === ch.toUpperCase()) {
+      ms = triRand(135, 265);
+    } else {
+      ms = triRand(80, 195);
+      if (prev && /[a-z]/.test(prev) && Math.random() < 0.16) ms *= 0.78;
+    }
+    return Math.max(45, Math.round(ms * pace));
+  }
+
+  function setNativeValue(el, val) {
+    const proto = el.tagName === "TEXTAREA" ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
+    const setter = Object.getOwnPropertyDescriptor(proto, "value")?.set;
+    if (setter) setter.call(el, val); else el.value = val;
+  }
+
+  window.crxTypeQuickReply = function crxTypeQuickReply(el, text, opts = {}) {
+    const sameRow = activeQuickJob && opts.rowEl && activeQuickJob.rowEl === opts.rowEl;
+    if (activeQuickJob) activeQuickJob.cancel();
+    if (sameRow) return "cancelled";
+
+    const chars = splitGraphemes(text);
+    if (!chars.length || !usable(el)) return "aborted";
+
+    const pace = 0.88 + Math.random() * 0.28;
+    let idx = 0, built = "", timer = 0, done = false;
+
+    const cleanup = () => {
+      clearTimeout(timer);
+      el.removeEventListener("keydown", onUserAct, true);
+      el.removeEventListener("beforeinput", onUserAct, true);
+      window.removeEventListener("keydown", onEsc, true);
+      if (activeQuickJob === job) activeQuickJob = null;
+      quickTyping = false;
+    };
+    const cancel = () => {
+      if (done) return;
+      done = true;
+      cleanup();
+      if (opts.onCancel) opts.onCancel();
+    };
+    const onUserAct = (e) => { if (e.isTrusted) cancel(); };
+    const onEsc = (e) => { if (e.isTrusted && e.key === "Escape") cancel(); };
+
+    const job = { rowEl: opts.rowEl || null, cancel };
+    activeQuickJob = job;
+    quickTyping = true;
+    el.addEventListener("keydown", onUserAct, true);
+    el.addEventListener("beforeinput", onUserAct, true);
+    window.addEventListener("keydown", onEsc, true);
+    if (opts.onStart) opts.onStart();
+
+    el.focus({ preventScroll: true });
+    if (el.value !== "") {
+      setNativeValue(el, "");
+      el.dispatchEvent(new InputEvent("input", { data: null, inputType: "deleteContentBackward", bubbles: true }));
+    }
+
+    const typeNext = () => {
+      if (done) return;
+      if (!el.isConnected || !usable(el) || el.value !== built) { cancel(); return; }
+
+      const ch = chars[idx++];
+      const isNL = ch === "\n";
+      const key = isNL ? "Enter" : ch;
+      const inputType = isNL ? "insertLineBreak" : "insertText";
+
+      el.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }));
+      el.dispatchEvent(new InputEvent("beforeinput", { data: isNL ? null : ch, inputType, bubbles: true, cancelable: true }));
+      built += ch;
+      setNativeValue(el, built);
+      try { el.setSelectionRange(built.length, built.length); } catch (err) {}
+      el.dispatchEvent(new InputEvent("input", { data: isNL ? null : ch, inputType, bubbles: true }));
+      el.dispatchEvent(new KeyboardEvent("keyup", { key, bubbles: true }));
+
+      if (idx >= chars.length) {
+        done = true;
+        cleanup();
+        if (opts.onDone) opts.onDone();
+        if (!el.disabled) {
+          el.focus({ preventScroll: true });
+          try { el.setSelectionRange(built.length, built.length); } catch (err) {}
+        }
+        return;
+      }
+
+      timer = setTimeout(typeNext, keystrokeDelay(chars[idx], ch, pace));
+    };
+
+    timer = setTimeout(typeNext, Math.round(triRand(70, 160)));
+    return "started";
+  };
+
   // ---------- Auto-capitalize first letter of replies ----------
   // Capitalizes the first letter typed or pasted into #rc-text / #dm-text, skipping URLs, IME composition, and deletions.
   const REPLY_IDS = new Set(["rc-text", "dm-text"]);
@@ -242,7 +367,7 @@
     return str.replace(/^(\s*)(\p{Ll})/u, (_, ws, ch) => ws + ch.toUpperCase());
   }
   document.addEventListener("input", (e) => {
-    if (!settings.autoCap || e.isComposing) return;
+    if (!settings.autoCap || e.isComposing || quickTyping) return;
     if (e.inputType && e.inputType.startsWith("delete")) return;
     const t = e.target;
     if (!t || !REPLY_IDS.has(t.id) || typeof t.value !== "string") return;

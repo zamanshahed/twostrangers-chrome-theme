@@ -1,7 +1,7 @@
 # Two Strangers Themes
-<!-- crx-version: 0.11.0 -->
+<!-- crx-version: 0.11.1 -->
 
-**Latest version:** `0.11.0`
+**Latest version:** `0.11.1`
 
 A free browser extension that gives **[twostrangers.bd](https://twostrangers.bd/)** a new look and a few handy keyboard shortcuts: a cyberpunk look by default, eleven themes (including retro terminals, a pager skin, and a **VS Code (Dark+) [Beta]** IDE stealth theme), draggable connection boxes, quick replies, bigger emoji, adjustable text, and more.
 
@@ -31,7 +31,7 @@ A free browser extension that gives **[twostrangers.bd](https://twostrangers.bd/
 - **11 themes** (plus "Site default" for the original look), including the new **VS Code (Dark+) [Beta]** IDE theme. **Glitch (cyberpunk)** is the default. See [Themes](#themes).
 - **VS Code (Dark+) [Beta] IDE theme:** turns the entire interface into Visual Studio Code Dark+ with React.js functional component and HTML5 file templates, Prettier syntax highlighting & rainbow brackets, randomized component/page names per new conversation, multi-file decoy tabs with unread dot, `<Copilot>` / `<Roulet>` code-tagged messages, single-color muted incoming emojis, docked `OUTLINE` quick replies, docked `INSPECTOR` right panel, Activity Bar navigation, fullscreen maximize toggle, and a VS Code Welcome starting page.
 - **Connection boxes:** separate boxes for the stranger's country, this chat (timer, messages sent / received / total), your network quality, and daily stats. Each box can be **minimized** and **dragged anywhere** (or docked in the VS Code `INSPECTOR` right sidebar).
-- **Quick replies:** save commonly typed lines in their own separate, draggable, resizable panel (with its own toggle button, independent of the `i` connection boxes; or docked inside `OUTLINE` in the VS Code theme) — easy to add, delete, drag-and-drop to sort, grows up to viewport height, and sends directly with a single click.
+- **Quick replies:** save commonly typed lines in their own separate, draggable, resizable panel (with its own toggle button, independent of the `i` connection boxes; or docked inside `OUTLINE` in the VS Code theme) — easy to add, delete, drag-and-drop to sort, grows up to viewport height, and types your saved text naturally into the message box so you can press `Enter` to send.
 - **Auto-capitalize replies:** automatically capitalizes the first letter of your replies as you type (skips URLs and IME typing like Bangla).
 - **Keyboard shortcuts:** jump to the next stranger, focus the message box, report a chat (`Alt+R`), switch theme, all without touching the mouse.
 - **Smart auto-focus:** keeps the main message box focused whenever you're not typing in another input or dialog.
@@ -216,6 +216,7 @@ Your settings are kept (they are stored in your browser profile, not in the fold
 
 ## What's new
 
+- **0.11.1:** quick replies now type saved lines character-by-character into the message box at a natural random human pace (preserving exact casing and emojis by bypassing auto-capitalization) and leave the box focused so you press `Enter` to send — works in both the standard Quick Replies box and the VS Code `OUTLINE` sidebar, with instant cancel on re-click, manual typing, `Esc`, or disconnect.
 - **0.11.0:** automatic GitHub update checker (checks `README.md` / `manifest.json` every 12h with dismissible popup banner and on-page toast); collapsible **`TIMELINE`** live session stats (Total, Sent, Received, Today's chats, Time in chat) in VS Code; accurate Activity Bar chat message badge; all visible `"Stranger"` labels masked as `"Copilot"` in VS Code; VS Code modal dialog styling (*Who do you want to meet?*, Report, Settings, Interests); updated Welcome page styling across all themes for the site's new `.th-card` / `.plc` layout; graceful on-page author & star footer across all themes; and VS Code theme preview screenshots in the README.
 - **0.10.0:** new **VS Code (Dark+) [Beta]** IDE stealth theme with React.js & HTML5 Prettier-highlighted templates (randomized component/page names per conversation), multi-file decoy tabs, `<Copilot>` / `<Roulet>` tagged messages, single-color incoming emojis, inline VS Code reply & grayed reaction toolbar, compact starter prompts & end-of-chat notification panel, docked `OUTLINE` quick replies, docked `INSPECTOR` right sidebar, Activity Bar navigation with Back/Close, live Title Bar status & fullscreen maximize toggle, VS Code Welcome starting page, smart auto-focus keeping `#rc-text` ready, `Alt+R` / 1-click Report chat shortcut across all themes, graceful one-time GitHub star prompt after 5 minutes, and clickable author/repo footer links.
 - **0.9.0:** auto-capitalizes the first letter of replies as you type (skips URLs and IME input); new separate, resizable **Quick replies** panel (with its own toggle button independent of `i`, auto-growing up to viewport height) to save commonly typed lines with add, delete, drag-and-drop sorting, and one-click send.

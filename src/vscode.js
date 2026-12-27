@@ -91,6 +91,7 @@
     .ol-row.dragging{opacity:.42;border-style:dashed;border-color:#007acc}
     .ol-row.drop-before{box-shadow:inset 0 2px 0 0 #007acc}
     .ol-row.drop-after{box-shadow:inset 0 -2px 0 0 #007acc}
+    .ol-row.typing{border-color:#007acc;border-style:dashed;background:#09477166}
     .ol-row.sent{background:#094771}
     .ol-row.err{border-color:#f48771}
     .ol-sym{flex:none;width:15px;text-align:center;color:#75beff;font-family:Consolas,"Cascadia Code",monospace;font-size:11px;cursor:grab;user-select:none}
@@ -623,27 +624,24 @@
     if (!el) {
       rowEl.classList.add("err");
       setTimeout(() => rowEl.classList.remove("err"), 500);
-      showOlMsg("Connect to Copilot to send.", true);
+      showOlMsg("Connect to Copilot first.", true);
       return;
     }
-    const proto = el.tagName === "TEXTAREA" ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
-    const setter = Object.getOwnPropertyDescriptor(proto, "value")?.set;
-    if (setter) setter.call(el, text); else el.value = text;
-    el.dispatchEvent(new Event("input", { bubbles: true }));
-
-    const form = el.form || el.closest("form");
-    const sendBtn = (form && form.querySelector('button[type="submit"], .send, #rc-send, #dm-send'))
-      || document.querySelector("#rc-send, #rc .send");
-    if (sendBtn && !sendBtn.disabled) sendBtn.click();
-    else if (form) {
-      if (form.requestSubmit) form.requestSubmit();
-      else form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
-    } else {
-      el.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", code: "Enter", keyCode: 13, which: 13, bubbles: true, cancelable: true }));
+    if (typeof window.crxTypeQuickReply !== "function") return;
+    const state = window.crxTypeQuickReply(el, text, {
+      rowEl,
+      onStart: () => rowEl.classList.add("typing"),
+      onCancel: () => rowEl.classList.remove("typing"),
+      onDone: () => {
+        rowEl.classList.remove("typing");
+        rowEl.classList.add("sent");
+        setTimeout(() => rowEl.classList.remove("sent"), 420);
+      }
+    });
+    if (state === "aborted") {
+      rowEl.classList.add("err");
+      setTimeout(() => rowEl.classList.remove("err"), 500);
     }
-    rowEl.classList.add("sent");
-    setTimeout(() => rowEl.classList.remove("sent"), 420);
-    if (!el.disabled) el.focus({ preventScroll: true });
   }
   function clearOlDropMarks() {
     if (!olList) return;
@@ -679,7 +677,7 @@
       send.type = "button";
       send.className = "ol-send";
       send.textContent = text;
-      send.title = `${text}\n(Click to send · Drag to reorder)`;
+      send.title = `${text}\n(Click to type · Drag to reorder)`;
       send.addEventListener("click", () => sendQuickReply(text, r));
 
       const del = document.createElement("button");

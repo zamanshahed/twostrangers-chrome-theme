@@ -85,6 +85,7 @@
     .qr-row.dragging{opacity:.42;border-style:dashed}
     .qr-row.drop-before{box-shadow:inset 0 2px 0 0 var(--green,#3f3)}
     .qr-row.drop-after{box-shadow:inset 0 -2px 0 0 var(--green,#3f3)}
+    .qr-row.typing{border-color:var(--green,#3f3);border-style:dashed;background:color-mix(in srgb,var(--green,#3f3) 10%,transparent)}
     .qr-row.sent{border-color:var(--green,#3f3);background:color-mix(in srgb,var(--green,#3f3) 18%,transparent)}
     .qr-row.err{border-color:var(--red,#e55)}
     .qr-grip{flex:none;padding:5px 2px 5px 6px;color:var(--muted,#999);cursor:grab;user-select:none;font-size:12px;line-height:1}
@@ -413,7 +414,7 @@
     body = makeBox(BOXES[2]);
     V.qrList = document.createElement("div"); V.qrList.className = "qr-list";
     V.qrEmpty = document.createElement("div"); V.qrEmpty.className = "qr-empty";
-    V.qrEmpty.textContent = "Save lines you type often. Click any line to send it immediately, or drag to reorder.";
+    V.qrEmpty.textContent = "Save lines you type often. Click any line to type it into the box, or drag to reorder.";
     const qrForm = document.createElement("form"); qrForm.className = "qr-form";
     V.qrIn = document.createElement("input"); V.qrIn.className = "qr-in"; V.qrIn.type = "text";
     V.qrIn.placeholder = "Add a quick reply\u2026"; V.qrIn.maxLength = 500;
@@ -578,28 +579,27 @@
     if (!el) {
       rowEl.classList.add("err");
       setTimeout(() => rowEl.classList.remove("err"), 500);
-      showQrMsg("Connect to a stranger to send.", true);
+      showQrMsg("Connect to a stranger first.", true);
       return;
     }
-    const proto = el.tagName === "TEXTAREA" ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
-    const setter = Object.getOwnPropertyDescriptor(proto, "value")?.set;
-    if (setter) setter.call(el, text); else el.value = text;
-    el.dispatchEvent(new Event("input", { bubbles: true }));
-
-    const form = el.form || el.closest("form");
-    const sendBtn = (form && form.querySelector('button[type="submit"], .send, #rc-send, #dm-send'))
-      || document.querySelector("#rc-send, #rc .send");
-    if (sendBtn && !sendBtn.disabled) sendBtn.click();
-    else if (form) {
-      if (form.requestSubmit) form.requestSubmit();
-      else form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
-    } else {
-      el.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", code: "Enter", keyCode: 13, which: 13, bubbles: true, cancelable: true }));
+    if (typeof window.crxTypeQuickReply !== "function") return;
+    const state = window.crxTypeQuickReply(el, text, {
+      rowEl,
+      onStart: () => {
+        rowEl.classList.add("typing");
+        if (isNarrow && narrowQrOpen) { narrowQrOpen = false; render(); }
+      },
+      onCancel: () => rowEl.classList.remove("typing"),
+      onDone: () => {
+        rowEl.classList.remove("typing");
+        rowEl.classList.add("sent");
+        setTimeout(() => rowEl.classList.remove("sent"), 450);
+      }
+    });
+    if (state === "aborted") {
+      rowEl.classList.add("err");
+      setTimeout(() => rowEl.classList.remove("err"), 500);
     }
-    rowEl.classList.add("sent");
-    setTimeout(() => rowEl.classList.remove("sent"), 450);
-    if (isNarrow && narrowQrOpen) { narrowQrOpen = false; render(); }
-    if (!el.disabled) el.focus({ preventScroll: true });
   }
 
   function clearDropMarks() {
@@ -631,7 +631,7 @@
       send.type = "button";
       send.className = "qr-send";
       send.textContent = text;
-      send.title = `${text}\n(Click to send · Drag to reorder)`;
+      send.title = `${text}\n(Click to type · Drag to reorder)`;
       send.addEventListener("click", () => sendQuickReply(text, r));
       send.addEventListener("keydown", (e) => {
         if (!e.altKey || (e.key !== "ArrowUp" && e.key !== "ArrowDown")) return;
