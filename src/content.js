@@ -62,7 +62,12 @@
       "top:18px;right:22px;width:40px;height:40px;padding:0;z-index:40;cursor:pointer;border:1px solid var(--line);" +
       "background:var(--card);color:var(--ink);}" +
     'html[data-crx-theme^="pager"] body.set-docked .crx-side-x:hover{color:var(--green);border-color:var(--green);}' +
-    ".crx-side-x svg{width:20px;height:20px;}"
+    ".crx-side-x svg{width:20px;height:20px;}" +
+    ".crx-caret{display:inline-block;width:2px;height:1.05em;margin-left:1.5px;vertical-align:-0.14em;background:currentColor;border-radius:1px;opacity:.85;animation:crx-caret-blink .75s steps(2,start) infinite;}" +
+    'html[data-crx-theme^="term-"] .crx-caret,html[data-crx-theme^="pager"] .crx-caret{width:.52em;border-radius:0;background:var(--green,currentColor);}' +
+    'html[data-crx-theme="vscode"] .crx-caret{width:2px;background:#aeafad;border-radius:0;}' +
+    "@keyframes crx-caret-blink{0%,100%{opacity:.9}50%{opacity:.15}}" +
+    "@media (prefers-reduced-motion:reduce){.crx-caret{animation:none}}"
   );
   document.adoptedStyleSheets = [...document.adoptedStyleSheets, sideSheet];
 
@@ -85,17 +90,258 @@
     rc.appendChild(b);
   }
 
-  // ---------- Animate only NEW messages ----------
+  function splitGraphemes(str) {
+    if (typeof Intl !== "undefined" && Intl.Segmenter) {
+      const seg = new Intl.Segmenter(undefined, { granularity: "grapheme" });
+      return Array.from(seg.segment(str), (s) => s.segment);
+    }
+    return Array.from(str);
+  }
+
+  function triRand(min, max) {
+    return min + (max - min) * ((Math.random() + Math.random()) / 2);
+  }
+
+  // ---------- Animate only NEW messages + natural human typing for incoming messages ----------
   // The site's render() empties #rc-msgs and rebuilds every message on any change (new message, typing, receipt...),
   // so a CSS animation on every .msg replays for the whole conversation each time. Messages only ever append, so
-  // position identifies them: tag only the ones past what we've already seen with .crx-new (the themes animate that).
+  // position (or data-id) identifies them: tag only the ones past what we've already seen with .crx-new, and keep
+  // active incoming typing jobs bound across DOM rebuilds so typing continues seamlessly without flicker.
   let seenMsgs = 0;
+  const typingJobs = new Map();
+  const finishedKeys = new Set();
+
+  function msgKey(el, idx) {
+    return el.dataset && el.dataset.id ? "id:" + el.dataset.id : "idx:" + idx;
+  }
+
+  function reducedMotion() {
+    return typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  }
+
+  function extractUnits(txtEl) {
+    const units = [];
+    let wrapSeq = 0;
+    const walk = (node, wrapId, wrapShell) => {
+      if (node.nodeType === 3) {
+        const gs = splitGraphemes(node.nodeValue || "");
+        for (let i = 0; i < gs.length; i++) units.push({ kind: "text", ch: gs[i], wrapId, wrapShell });
+      } else if (node.nodeType === 1) {
+        if (node.classList.contains("crx-caret")) return;
+        if (node.tagName === "BR") {
+          units.push({ kind: "br", ch: "\n" });
+        } else if (node.classList.contains("crx-vsc-emo") || node.childNodes.length === 0) {
+          units.push({ kind: "node", ch: node.textContent || "", node: node.cloneNode(true) });
+        } else {
+          const id = ++wrapSeq;
+          const shell = node.cloneNode(false);
+          for (const child of node.childNodes) walk(child, id, shell);
+        }
+      }
+    };
+    for (const child of txtEl.childNodes) walk(child, 0, null);
+    return units;
+  }
+
+  function findScroller(ol) {
+    return ol ? (ol.closest(".rc-scroll") || ol.closest(".messages") || ol.parentElement) : null;
+  }
+
+  function paintUnits(txtEl, units, count, done) {
+    if (!txtEl || !txtEl.isConnected) return;
+    const ol = txtEl.closest("#rc-msgs");
+    const scroller = findScroller(ol);
+    const nearBottom = scroller ? (scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight < 80) : false;
+
+    const frag = document.createDocumentFragment();
+    const limit = Math.min(count, units.length);
+    let curWrapId = 0, curWrapEl = null, curText = "";
+
+    const flushText = () => {
+      if (!curText) return;
+      (curWrapEl || frag).appendChild(document.createTextNode(curText));
+      curText = "";
+    };
+    const closeWrap = () => {
+      flushText();
+      if (curWrapEl) { frag.appendChild(curWrapEl); curWrapEl = null; }
+      curWrapId = 0;
+    };
+
+    for (let i = 0; i < limit; i++) {
+      const u = units[i];
+      if (u.kind === "text") {
+        if (u.wrapId !== curWrapId) {
+          closeWrap();
+          curWrapId = u.wrapId;
+          if (u.wrapShell) curWrapEl = u.wrapShell.cloneNode(false);
+        }
+        curText += u.ch;
+      } else {
+        closeWrap();
+        if (u.kind === "br") frag.appendChild(document.createElement("br"));
+        else if (u.node) frag.appendChild(u.node.cloneNode(true));
+      }
+    }
+    closeWrap();
+
+    if (!done) {
+      const caret = document.createElement("span");
+      caret.className = "crx-caret";
+      caret.setAttribute("aria-hidden", "true");
+      frag.appendChild(caret);
+    }
+
+    txtEl.textContent = "";
+    txtEl.appendChild(frag);
+    if (typeof window.crxToneMsgTxt === "function") window.crxToneMsgTxt(txtEl, done);
+    if (nearBottom && scroller) scroller.scrollTop = scroller.scrollHeight;
+  }
+
+  function incomingStepDelay(job, nextIdx, prevIdx) {
+    const { units, pace } = job;
+    const total = units.length;
+    // Gentle floor so even very long messages stay genuinely human-paced without multi-char skipping.
+    const scale = total <= 120 ? 1 : Math.max(0.70, 1 - (total - 120) * 0.0012);
+
+    // Organic "elomelo" tempo drift: speed ebbs and flows in short 2-6 char waves like real fingers.
+    if (job.waveLeft <= 0) {
+      job.waveLeft = 2 + Math.floor(Math.random() * 5);
+      const r = Math.random();
+      job.drift = r < 0.28 ? triRand(0.60, 0.85) : r < 0.72 ? triRand(0.85, 1.22) : triRand(1.20, 1.62);
+    }
+    job.waveLeft--;
+
+    const ch = units[nextIdx]?.ch || "";
+    const prev = prevIdx >= 0 ? (units[prevIdx]?.ch || "") : "";
+    let ms;
+    if (ch === "\n") {
+      ms = triRand(240, 460);
+    } else if (ch && ch === prev) {
+      ms = triRand(48, 105);
+    } else if (ch === " ") {
+      if (prev && /[.!?।]/.test(prev)) ms = triRand(260, 520);
+      else ms = triRand(95, 220) + (Math.random() < 0.22 ? triRand(140, 380) : 0);
+    } else if (/[.,!?;:'"()\-/@#$%^&*+=।]/.test(ch)) {
+      ms = triRand(115, 240);
+    } else if (/[0-9]/.test(ch) || ch.length > 1 || /[^\x00-\x7F]/.test(ch)) {
+      ms = triRand(95, 210);
+    } else if (ch !== ch.toLowerCase() && ch === ch.toUpperCase()) {
+      ms = triRand(105, 215);
+    } else {
+      ms = triRand(65, 165);
+      const roll = Math.random();
+      if (prev && /[a-z]/i.test(prev) && roll < 0.18) ms *= 0.58; // quick 2-key rollover
+      else if (roll > 0.91) ms += triRand(90, 220);              // slight mid-word hesitation
+    }
+    return Math.max(32, Math.round(ms * pace * job.drift * scale));
+  }
+
+  function finishAllIncomingTypes() {
+    for (const job of Array.from(typingJobs.values())) job.finish();
+  }
+
+  function cancelAllIncomingTypes() {
+    for (const job of Array.from(typingJobs.values())) job.cancel();
+    typingJobs.clear();
+    finishedKeys.clear();
+  }
+
+  function startIncomingType(key, msgEl) {
+    const txtEl = msgEl.querySelector(".txt");
+    if (!txtEl) return;
+    const units = extractUnits(txtEl);
+    if (units.length === 0) return;
+
+    const job = {
+      key,
+      msgEl,
+      txtEl,
+      units,
+      count: 0,
+      pace: 0.86 + Math.random() * 0.34,
+      drift: 1,
+      waveLeft: 0,
+      timer: 0,
+      done: false,
+      bind(el) {
+        if (this.done) return;
+        const txt = el.querySelector(".txt");
+        if (!txt) return;
+        this.msgEl = el;
+        this.txtEl = txt;
+        el.classList.add("crx-typing");
+        paintUnits(txt, this.units, this.count, false);
+      },
+      finish() {
+        if (this.done) return;
+        this.done = true;
+        clearTimeout(this.timer);
+        typingJobs.delete(this.key);
+        finishedKeys.add(this.key);
+        if (this.msgEl && this.msgEl.isConnected) this.msgEl.classList.remove("crx-typing");
+        if (this.txtEl && this.txtEl.isConnected) paintUnits(this.txtEl, this.units, this.units.length, true);
+      },
+      cancel() {
+        if (this.done) return;
+        this.done = true;
+        clearTimeout(this.timer);
+        typingJobs.delete(this.key);
+      }
+    };
+
+    typingJobs.set(key, job);
+    msgEl.classList.add("crx-typing");
+    paintUnits(txtEl, units, 0, false);
+
+    const step = () => {
+      if (job.done) return;
+      if (document.hidden || !settings.typeIncoming) { job.finish(); return; }
+      const prevIdx = job.count - 1;
+      const total = job.units.length;
+      job.count = Math.min(total, job.count + 1);
+      if (job.count >= total) { job.finish(); return; }
+      paintUnits(job.txtEl, job.units, job.count, false);
+      job.timer = setTimeout(step, incomingStepDelay(job, job.count, prevIdx));
+    };
+
+    job.timer = setTimeout(step, Math.round(triRand(110, 230)));
+  }
+
   function tagNewMsgs(ol) {
     const items = ol.querySelectorAll(":scope > .msg");
-    if (items.length === 0) { seenMsgs = 0; return; }       // chat cleared: next chat starts fresh
-    for (let i = seenMsgs; i < items.length; i++) items[i].classList.add("crx-new");
+    if (items.length === 0) {
+      cancelAllIncomingTypes();
+      seenMsgs = 0;
+      return;
+    }
+
+    // Re-bind any active incoming typing animations to freshly rebuilt DOM nodes before painting.
+    for (let i = 0; i < items.length; i++) {
+      const el = items[i];
+      if (!el.classList.contains("msg-them")) continue;
+      const key = msgKey(el, i);
+      const job = typingJobs.get(key);
+      if (job && job.msgEl !== el) job.bind(el);
+    }
+
+    const bulkHistoryLoad = seenMsgs === 0 && items.length > 3;
+    const canType = !!settings.typeIncoming && !reducedMotion() && !document.hidden && !bulkHistoryLoad;
+
+    for (let i = seenMsgs; i < items.length; i++) {
+      const el = items[i];
+      el.classList.add("crx-new");
+      if (!el.classList.contains("msg-them")) continue;
+      const key = msgKey(el, i);
+      if (!canType || el.classList.contains("is-gone") || finishedKeys.has(key) || typingJobs.has(key)) {
+        finishedKeys.add(key);
+        continue;
+      }
+      startIncomingType(key, el);
+    }
     seenMsgs = items.length;                                  // (also follows a shrink, e.g. a failed message removed)
   }
+
   let msgWatch = null;
   function watchMsgs() {
     if (msgWatch) return;
@@ -103,8 +349,21 @@
     if (!ol) return;
     msgWatch = new MutationObserver(() => tagNewMsgs(ol));
     msgWatch.observe(ol, { childList: true });
+    // Clicking a currently-typing incoming message reveals it immediately (unless selecting text).
+    ol.addEventListener("click", (e) => {
+      const sel = window.getSelection && window.getSelection();
+      if (sel && !sel.isCollapsed) return;
+      const msg = e.target && e.target.closest ? e.target.closest("#rc-msgs > .msg-them.crx-typing") : null;
+      if (!msg) return;
+      for (const job of typingJobs.values()) {
+        if (job.msgEl === msg) { job.finish(); break; }
+      }
+    });
     tagNewMsgs(ol);
   }
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden && typingJobs.size > 0) finishAllIncomingTypes();
+  });
 
   // Wire the close button and message watcher as soon as their elements exist (the page is still parsing at
   // document_start), then stop observing the whole document: it would otherwise fire on every message rebuild.
@@ -120,7 +379,11 @@
   chrome.storage.sync.get(DEFAULTS, (s) => { load(s); applyTheme(settings.theme); });
   chrome.storage.onChanged.addListener((ch) => {
     const prev = WATCHED(settings);
-    chrome.storage.sync.get(DEFAULTS, (s) => { load(s); if (WATCHED(settings) !== prev) applyTheme(settings.theme); });
+    chrome.storage.sync.get(DEFAULTS, (s) => {
+      load(s);
+      if (!settings.typeIncoming && typingJobs.size > 0) finishAllIncomingTypes();
+      if (WATCHED(settings) !== prev) applyTheme(settings.theme);
+    });
   });
 
   // ---------- Shortcuts & auto-focus ----------
@@ -241,18 +504,6 @@
   // pressing Escape, or disconnecting cancels immediately.
   let quickTyping = false;
   let activeQuickJob = null;
-
-  function splitGraphemes(str) {
-    if (typeof Intl !== "undefined" && Intl.Segmenter) {
-      const seg = new Intl.Segmenter(undefined, { granularity: "grapheme" });
-      return Array.from(seg.segment(str), (s) => s.segment);
-    }
-    return Array.from(str);
-  }
-
-  function triRand(min, max) {
-    return min + (max - min) * ((Math.random() + Math.random()) / 2);
-  }
 
   function keystrokeDelay(ch, prev, pace) {
     let ms;

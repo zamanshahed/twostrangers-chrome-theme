@@ -439,6 +439,21 @@
       `${sel} :is(#rc-text,#dm-text):focus{border-color:#007acc !important;box-shadow:0 0 0 1px #007acc !important;}` +
       `${sel} .send{background:#0e639c !important;color:#ffffff !important;border-radius:2px !important;border:1px solid #1177bb !important;font-family:"Segoe UI",system-ui,sans-serif !important;height:34px !important;min-height:0 !important;box-shadow:none !important;}` +
       `${sel} .send:hover{background:#1177bb !important;box-shadow:none !important;}` +
+      // Friend prompt strip (#fr-strip: "Enjoying this chat? / Add friend") -> VS Code Editor Notification / Info Banner
+      `${sel} #fr-strip:not([hidden]){margin:6px 48px 4px 12px !important;padding:6px 8px 6px 10px !important;gap:10px !important;background:#252526 !important;border:1px solid #3c3c3c !important;border-left:3px solid #007acc !important;border-radius:2px !important;box-shadow:0 2px 8px rgba(0,0,0,.45) !important;animation:none !important;font-family:"Segoe UI",system-ui,-apple-system,sans-serif !important;}` +
+      `${sel} #fr-strip .fr-strip-ic{width:26px !important;height:26px !important;border-radius:2px !important;background:#2d2d2d !important;border:1px solid #3c3c3c !important;color:#3794ff !important;}` +
+      `${sel} #fr-strip .fr-strip-ic svg{width:15px !important;height:15px !important;}` +
+      `${sel} #fr-strip p{margin:0 !important;font-family:"Segoe UI",system-ui,-apple-system,sans-serif !important;font-size:11.5px !important;line-height:1.35 !important;color:#9a9a9a !important;}` +
+      `${sel} #fr-strip #fr-strip-t{font-size:0 !important;line-height:0 !important;}` +
+      `${sel} #fr-strip #fr-strip-t::after{content:"Add collaborator to workspace?";display:block;font-size:12.5px;line-height:1.35;font-weight:600;color:#cccccc;}` +
+      `${sel} #fr-strip #fr-strip-s{font-size:0 !important;line-height:0 !important;}` +
+      `${sel} #fr-strip #fr-strip-s::after{content:"Profiles sync only when both contributors approve.";display:block;font-size:11.5px;line-height:1.35;color:#9a9a9a;}` +
+      `${sel} #fr-strip .btn{height:26px !important;min-height:0 !important;padding:0 11px !important;border-radius:2px !important;background:#0e639c !important;color:#ffffff !important;border:1px solid #1177bb !important;font-family:"Segoe UI",system-ui,-apple-system,sans-serif !important;font-size:0 !important;font-weight:500 !important;box-shadow:none !important;}` +
+      `${sel} #fr-strip #fr-strip-go::after{content:"Add Collaborator";font-size:12px;font-weight:500;line-height:1;color:#ffffff;}` +
+      `${sel} #fr-strip .btn:hover{background:#1177bb !important;border-color:#1177bb !important;box-shadow:none !important;}` +
+      `${sel} #fr-strip .fr-strip-x{width:24px !important;height:24px !important;min-height:0 !important;margin:0 !important;padding:0 !important;border-radius:2px !important;background:transparent !important;color:#858585 !important;}` +
+      `${sel} #fr-strip .fr-strip-x:hover{background:#ffffff14 !important;color:#ffffff !important;}` +
+      `${sel} #fr-strip .fr-strip-x svg{width:14px !important;height:14px !important;}` +
       // Starter suggestions (#rc-start & .it-starter) -> compact VS Code Quick Fix / IntelliSense snippet items
       `${sel} #rc-start{margin:4px 18px 10px 64px !important;padding:7px 10px !important;background:#252526 !important;border:1px solid #3c3c3c !important;border-left:3px solid #007acc !important;border-radius:3px !important;text-align:left !important;max-width:720px !important;}` +
       `${sel} #rc-start > p{margin:0 0 6px !important;font-family:${codeFont} !important;font-size:11px !important;color:#858585 !important;text-align:left !important;}` +

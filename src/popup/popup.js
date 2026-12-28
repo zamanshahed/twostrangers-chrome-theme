@@ -22,6 +22,7 @@ if (chrome.runtime && chrome.runtime.sendMessage) {
 const sc = document.getElementById("sc");
 const af = document.getElementById("af");
 const ac = document.getElementById("ac");
+const ti = document.getElementById("ti");
 const crt = document.getElementById("crt");
 const bg = document.getElementById("bg");
 const sw = document.getElementById("sw");
@@ -53,6 +54,7 @@ chrome.storage.sync.get(CRX_DEFAULTS, (s) => {
   sc.checked = s.shortcutsEnabled;
   af.checked = s.autoFocus;
   ac.checked = s.autoCap;
+  ti.checked = s.typeIncoming !== false;
   crt.checked = s.crt;
   bg.checked = s.bgFx;
   sw.checked = s.showSwitcher;
@@ -73,6 +75,7 @@ list.addEventListener("change", (e) => chrome.storage.sync.set({ theme: e.target
 sc.addEventListener("change", () => chrome.storage.sync.set({ shortcutsEnabled: sc.checked }));
 af.addEventListener("change", () => chrome.storage.sync.set({ autoFocus: af.checked }));
 ac.addEventListener("change", () => chrome.storage.sync.set({ autoCap: ac.checked }));
+ti.addEventListener("change", () => chrome.storage.sync.set({ typeIncoming: ti.checked }));
 crt.addEventListener("change", () => chrome.storage.sync.set({ crt: crt.checked }));
 bg.addEventListener("change", () => chrome.storage.sync.set({ bgFx: bg.checked }));
 fontSel.addEventListener("change", () => chrome.storage.sync.set({ font: fontSel.value }));

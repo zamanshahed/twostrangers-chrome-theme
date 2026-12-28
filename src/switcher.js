@@ -218,6 +218,11 @@
     ac.textContent = "Auto-capitalize replies";
     ac.addEventListener("click", () => chrome.storage.sync.set({ autoCap: !state.autoCap }));
     panel.appendChild(ac);
+    const ti = document.createElement("button");
+    ti.className = "it"; ti.setAttribute("role", "switch"); ti.setAttribute("aria-checked", String(state.typeIncoming !== false));
+    ti.textContent = "Incoming typing animation";
+    ti.addEventListener("click", () => chrome.storage.sync.set({ typeIncoming: state.typeIncoming === false }));
+    panel.appendChild(ti);
     const np = document.createElement("button");
     np.className = "it"; np.setAttribute("role", "switch"); np.setAttribute("aria-checked", String(!!state.netPing));
     np.textContent = "Network ping graph";

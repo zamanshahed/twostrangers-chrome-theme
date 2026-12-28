@@ -5,6 +5,7 @@
     shortcutsEnabled: true,
     autoFocus: true,
     autoCap: true,
+    typeIncoming: true,
     crt: true,
     font: "future",
     showPanel: true,

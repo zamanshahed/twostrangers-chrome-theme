@@ -542,36 +542,40 @@
   // Wrap emojis in incoming messages (.msg-them .txt) with .crx-vsc-emo so CSS renders them as subtle
   // single-color code-toned glyphs instead of bright color emojis (VS Code theme only).
   const EMO_RE = /(\p{Extended_Pictographic}(?:\uFE0F|\uFE0E|\p{Emoji_Modifier}|\u200D\p{Extended_Pictographic})*|\p{Regional_Indicator}{2})/gu;
+  function toneMsgTxt(txt, lock) {
+    if (!txt || document.documentElement.getAttribute("data-crx-theme") !== "vscode") return;
+    const isTyping = !!(txt.closest && txt.closest(".crx-typing"));
+    if (txt.dataset.crxEmo === "1" && !isTyping) return;
+    if (lock !== false && !isTyping) txt.dataset.crxEmo = "1";
+    const walker = document.createTreeWalker(txt, NodeFilter.SHOW_TEXT);
+    const nodes = [];
+    let n;
+    while ((n = walker.nextNode())) {
+      if (n.parentElement && n.parentElement.classList.contains("crx-vsc-emo")) continue;
+      EMO_RE.lastIndex = 0;
+      if (EMO_RE.test(n.nodeValue)) nodes.push(n);
+    }
+    nodes.forEach((tn) => {
+      const str = tn.nodeValue;
+      EMO_RE.lastIndex = 0;
+      const frag = document.createDocumentFragment();
+      let last = 0, m;
+      while ((m = EMO_RE.exec(str))) {
+        if (m.index > last) frag.appendChild(document.createTextNode(str.slice(last, m.index)));
+        const sp = document.createElement("span");
+        sp.className = "crx-vsc-emo";
+        sp.textContent = m[0].replace(/\uFE0F/g, "\uFE0E");
+        frag.appendChild(sp);
+        last = m.index + m[0].length;
+      }
+      if (last < str.length) frag.appendChild(document.createTextNode(str.slice(last)));
+      tn.parentNode.replaceChild(frag, tn);
+    });
+  }
+  window.crxToneMsgTxt = toneMsgTxt;
   function toneIncomingEmojis(list) {
     if (!list || document.documentElement.getAttribute("data-crx-theme") !== "vscode") return;
-    list.querySelectorAll(":scope > .msg-them .txt").forEach((txt) => {
-      if (txt.dataset.crxEmo === "1") return;
-      txt.dataset.crxEmo = "1";
-      const walker = document.createTreeWalker(txt, NodeFilter.SHOW_TEXT);
-      const nodes = [];
-      let n;
-      while ((n = walker.nextNode())) {
-        if (n.parentElement && n.parentElement.classList.contains("crx-vsc-emo")) continue;
-        EMO_RE.lastIndex = 0;
-        if (EMO_RE.test(n.nodeValue)) nodes.push(n);
-      }
-      nodes.forEach((tn) => {
-        const str = tn.nodeValue;
-        EMO_RE.lastIndex = 0;
-        const frag = document.createDocumentFragment();
-        let last = 0, m;
-        while ((m = EMO_RE.exec(str))) {
-          if (m.index > last) frag.appendChild(document.createTextNode(str.slice(last, m.index)));
-          const sp = document.createElement("span");
-          sp.className = "crx-vsc-emo";
-          sp.textContent = m[0].replace(/\uFE0F/g, "\uFE0E");
-          frag.appendChild(sp);
-          last = m.index + m[0].length;
-        }
-        if (last < str.length) frag.appendChild(document.createTextNode(str.slice(last)));
-        tn.parentNode.replaceChild(frag, tn);
-      });
-    });
+    list.querySelectorAll(":scope > .msg-them .txt").forEach((txt) => toneMsgTxt(txt));
   }
   let emoObs = null;
   function watchIncomingEmojis(list) {
