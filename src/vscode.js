@@ -57,7 +57,7 @@
     /* ---- Sidebar Explorer (220px) ---- */
     .sidebar{position:fixed;top:35px;left:48px;bottom:22px;width:220px;background:#252526;border-right:1px solid #1e1e1e;
       display:flex;flex-direction:column;pointer-events:auto;overflow:hidden}
-    .shell.noside .sidebar{display:none}
+    .shell.noside .sidebar,.shell.dm-mode .sidebar{display:none}
     .sb-head{height:35px;padding:0 12px 0 18px;display:flex;align-items:center;justify-content:space-between;
       font-size:11px;letter-spacing:.05em;color:#bbbbbb;flex:none}
     .sb-sec-hd{height:22px;padding:0 8px;display:flex;align-items:center;gap:4px;font-size:11px;font-weight:700;
@@ -399,6 +399,7 @@
     htmlIdx = pickOther(HTML_PRESETS, htmlIdx);
     if (prevLive) activeFile = currentTpl().liveFile;
     lastScaffoldKey = "";
+    lastDmScaffoldKey = "";
     renderChrome();
   }
 
@@ -467,7 +468,7 @@
     };
   }
 
-  let lastScaffoldKey = "";
+  let lastScaffoldKey = "", lastDmScaffoldKey = "";
   function renderCodeBlock(el, lines, startLine) {
     el.textContent = "";
     lines.forEach((tokens, i) => {
@@ -484,59 +485,228 @@
   }
   function syncLiveScaffold(isVsc, rcOpen, msgCount) {
     const msgs = document.getElementById("rc-msgs");
-    if (!msgs) return;
-    let topEl = document.getElementById("crx-vsc-top");
-    let botEl = document.getElementById("crx-vsc-bot");
-    if (!isVsc) {
-      if (topEl) topEl.hidden = true;
-      if (botEl) botEl.hidden = true;
-      return;
+    if (msgs) {
+      let topEl = document.getElementById("crx-vsc-top");
+      let botEl = document.getElementById("crx-vsc-bot");
+      if (!isVsc) {
+        if (topEl) topEl.hidden = true;
+        if (botEl) botEl.hidden = true;
+      } else {
+        if (!topEl) {
+          topEl = document.createElement("div");
+          topEl.id = "crx-vsc-top";
+          topEl.className = "crx-vsc-code";
+          topEl.setAttribute("aria-hidden", "true");
+          msgs.insertAdjacentElement("beforebegin", topEl);
+        }
+        if (!botEl) {
+          botEl = document.createElement("div");
+          botEl.id = "crx-vsc-bot";
+          botEl.className = "crx-vsc-code";
+          botEl.setAttribute("aria-hidden", "true");
+          msgs.insertAdjacentElement("afterend", botEl);
+        }
+        const waitEl = document.getElementById("rc-wait");
+        const show = rcOpen && (!waitEl || waitEl.hidden);
+        topEl.hidden = !show;
+        botEl.hidden = !show;
+        if (show) {
+          const tplId = (settings.vscodeTemplate || "react") === "html" ? "html" : "react";
+          const key = tplId + ":" + reactIdx + ":" + htmlIdx + ":" + msgCount;
+          if (key !== lastScaffoldKey) {
+            lastScaffoldKey = key;
+            const sc = buildLiveScaffold(tplId);
+            renderCodeBlock(topEl, sc.top, 1);
+            renderCodeBlock(botEl, sc.bot, sc.top.length + msgCount + 1);
+          }
+        }
+      }
     }
-    if (!topEl) {
-      topEl = document.createElement("div");
-      topEl.id = "crx-vsc-top";
-      topEl.className = "crx-vsc-code";
-      topEl.setAttribute("aria-hidden", "true");
-      msgs.insertAdjacentElement("beforebegin", topEl);
+    // Mirror the exact same Prettier React/HTML scaffold around #dm-msgs when a DM thread is open
+    const dmMsgs = document.getElementById("dm-msgs");
+    if (dmMsgs) {
+      let dmTop = document.getElementById("crx-vsc-dm-top");
+      let dmBot = document.getElementById("crx-vsc-dm-bot");
+      if (!isVsc) {
+        if (dmTop) dmTop.hidden = true;
+        if (dmBot) dmBot.hidden = true;
+        return;
+      }
+      if (!dmTop) {
+        dmTop = document.createElement("div");
+        dmTop.id = "crx-vsc-dm-top";
+        dmTop.className = "crx-vsc-code";
+        dmTop.setAttribute("aria-hidden", "true");
+        dmMsgs.insertAdjacentElement("beforebegin", dmTop);
+      }
+      if (!dmBot) {
+        dmBot = document.createElement("div");
+        dmBot.id = "crx-vsc-dm-bot";
+        dmBot.className = "crx-vsc-code";
+        dmBot.setAttribute("aria-hidden", "true");
+        dmMsgs.insertAdjacentElement("afterend", dmBot);
+      }
+      const dmChat = document.getElementById("dm-chat");
+      const dmLoad = document.getElementById("dm-chat-loading");
+      const dmCount = dmMsgs.querySelectorAll(":scope > li").length;
+      const showDm = !!dmChat && !dmChat.hidden && (!dmLoad || dmLoad.hidden) && dmCount > 0;
+      dmTop.hidden = !showDm;
+      dmBot.hidden = !showDm;
+      if (showDm) {
+        const tplId = (settings.vscodeTemplate || "react") === "html" ? "html" : "react";
+        const key = tplId + ":" + reactIdx + ":" + htmlIdx + ":" + dmCount;
+        if (key !== lastDmScaffoldKey) {
+          lastDmScaffoldKey = key;
+          const sc = buildLiveScaffold(tplId);
+          renderCodeBlock(dmTop, sc.top, 1);
+          renderCodeBlock(dmBot, sc.bot, sc.top.length + dmCount + 1);
+        }
+      }
     }
-    if (!botEl) {
-      botEl = document.createElement("div");
-      botEl.id = "crx-vsc-bot";
-      botEl.className = "crx-vsc-code";
-      botEl.setAttribute("aria-hidden", "true");
-      msgs.insertAdjacentElement("afterend", botEl);
-    }
-    const waitEl = document.getElementById("rc-wait");
-    const show = rcOpen && (!waitEl || waitEl.hidden);
-    topEl.hidden = !show;
-    botEl.hidden = !show;
-    if (!show) return;
-    const tplId = (settings.vscodeTemplate || "react") === "html" ? "html" : "react";
-    const key = tplId + ":" + reactIdx + ":" + htmlIdx + ":" + msgCount;
-    if (key === lastScaffoldKey) return;
-    lastScaffoldKey = key;
-    const sc = buildLiveScaffold(tplId);
-    renderCodeBlock(topEl, sc.top, 1);
-    renderCodeBlock(botEl, sc.bot, sc.top.length + msgCount + 1);
   }
 
-  // Replace visible "stranger(s)" text with "Copilot" while VS Code theme is active.
+  // Replace visible chat/social UI terms with VS Code IDE terminology ONLY while VS Code theme is active.
+  // Original text nodes and placeholders are tracked and cleanly restored when switching to any other theme.
+  // Never touches user-written message bodies (.dm-msgs .bub .txt/.bub-t, .dm-row-text, #dm-reply-text, etc.).
+  const vscOrigText = new Map();
+  const VSC_EXACT_COPY = new Map([
+    ["Messages", "Threads"],
+    ["Only friends write to you here, never strangers.", "Workspace collaborator threads only \u2014 Copilot sessions stay isolated."],
+    ["From Two Strangers", "Workspace Announcements"],
+    ["Pick a chat, or start a new one with a friend.", "Select a thread, or start a new one with a collaborator."],
+    ["No messages yet", "No active threads"],
+    ["Messages with your friends show up here. They are kept only on this device, not by us.", "Collaborator threads appear here and stay stored locally in this workspace."],
+    ["See your friends", "View collaborators"],
+    ["Say hello. This chat is kept only on your devices, not by us.", "Start a thread. History is stored locally on your machine."],
+    ["This chat is not available.", "This thread is unavailable."],
+    ["You are no longer friends, so you cannot send messages here. Your old messages stay.", "Collaborator access removed \u2014 thread is read-only."],
+    ["Your friend chats live on this device", "Local thread storage"],
+    ["Get an alert when a friend writes", "Enable thread notifications"],
+    ["Online now", "Active"],
+    ["typing...", "editing..."],
+    ["typing\u2026", "editing\u2026"],
+    ["View profile", "Inspect collaborator"],
+    ["Share my phone number", "Share contact endpoint"],
+    ["Remove friend", "Remove collaborator"],
+    ["Report profile", "Flag collaborator"],
+    ["Friends", "Collaborators"],
+    ["Friends:", "Collaborators:"],
+    ["Add friend", "Add collaborator"],
+    ["Your friends", "Collaborators"],
+    ["From your chats", "From recent sessions"],
+    ["Requests to you", "Incoming invites"],
+    ["Requests you sent", "Pending invites"],
+    ["People you met today", "Recent session peers"],
+    ["Removed friends", "Removed collaborators"],
+    ["No friends yet", "No collaborators yet"],
+    ["Get my invite link", "Copy workspace invite"],
+    ["Can't find a friend?", "Can't find a collaborator?"],
+    ["Strangers and friends", "Copilot vs Collaborators"],
+    ["Strangers", "Copilot"],
+    ["Strangers:", "Copilot:"],
+    ["Me", "Account"],
+    ["Your chats on this device", "Local workspace storage"],
+    ["Saved messages", "Starred notes"],
+    ["Delete my chats on this device", "Clear local thread cache"],
+    ["Invite a friend", "Invite collaborator"],
+    ["See my profile as a friend", "Preview collaborator profile"],
+    ["Message alerts", "Thread notifications"]
+  ]);
+  const VSC_COPY_SELS = [
+    "#rc-msgs > .msg-system",
+    "#rc-msgs .rq-cap",
+    "#rc-end-h",
+    "#t-chat .th-h",
+    "#t-chat .th-anon",
+    "#t-chat #th-two p",
+    "#t-chat #th-hi",
+    "#t-chat .th-fr-h .sec-h",
+    "#t-messages .dm-side .tab-h",
+    "#t-messages p.dm-who",
+    "#t-messages .of-old span",
+    "#t-messages .dm-none p",
+    "#t-messages #dm-empty h2",
+    "#t-messages #dm-empty p",
+    "#t-messages #dm-empty a",
+    "#t-messages .dm-first",
+    "#t-messages .dm-cant p",
+    "#t-messages .dm-status",
+    "#t-messages #dm-menu-list .mi-label",
+    "#t-messages .push-card b",
+    "#t-messages .push-card span",
+    "#t-friends .tab-h",
+    "#t-friends .sec-h",
+    "#t-friends .tab-top button",
+    "#t-friends #fr-empty h2",
+    "#t-friends #fr-empty p",
+    "#t-friends #fr-empty button",
+    "#t-friends #fr-miss button",
+    "#t-friends summary b",
+    "#t-friends .fr-how li b",
+    "#t-me .tab-h",
+    "#t-me .sec-h",
+    "#t-me .set-h",
+    "#t-me .set-l",
+    "#t-me .sw-t b",
+    "#t-me .mp-bt button"
+  ].join(", ");
+
   function toCopilotText(str) {
     if (!str) return str;
     return str
       .replace(/\b(?:a|the)\s+stranger\b/gi, "Copilot")
       .replace(/\bstrangers?\b/gi, "Copilot");
   }
+  function toVscCopy(str) {
+    if (!str) return str;
+    const trimmed = str.trim();
+    if (!trimmed) return str;
+    const exact = VSC_EXACT_COPY.get(trimmed);
+    if (exact) return str.replace(trimmed, exact);
+    let out = toCopilotText(str);
+    out = out
+      .replace(/\bTwo Strangers\b/g, "Workspace")
+      .replace(/\bfriend chats\b/gi, "collaborator threads")
+      .replace(/\byour friends\b/gi, "collaborators")
+      .replace(/\bFriends\b/g, "Collaborators")
+      .replace(/\bfriends\b/g, "collaborators")
+      .replace(/\bFriend\b/g, "Collaborator")
+      .replace(/\bfriend\b/g, "collaborator")
+      .replace(/\bMessages\b/g, "Threads");
+    return out;
+  }
+  function restoreVscCopy() {
+    for (const [node, rec] of vscOrigText.entries()) {
+      if (node.isConnected && node.nodeValue === rec.mapped) node.nodeValue = rec.orig;
+    }
+    vscOrigText.clear();
+    const dmText = document.getElementById("dm-text");
+    if (dmText && dmText.dataset.crxOrigPh != null) {
+      dmText.placeholder = dmText.dataset.crxOrigPh;
+      delete dmText.dataset.crxOrigPh;
+    }
+  }
   function maskStrangerDom() {
     if (document.documentElement.getAttribute("data-crx-theme") !== "vscode") return;
-    const sels = "#rc-msgs > .msg-system, #rc-msgs .rq-cap, #rc-end-h, #t-chat .th-h, #t-chat .th-anon, #t-chat #th-two p, #t-chat #th-hi";
-    document.querySelectorAll(sels).forEach((el) => {
+    document.querySelectorAll(VSC_COPY_SELS).forEach((el) => {
       const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
       let n;
       while ((n = w.nextNode())) {
-        if (/stranger/i.test(n.nodeValue)) n.nodeValue = toCopilotText(n.nodeValue);
+        const cur = n.nodeValue;
+        const prev = vscOrigText.get(n);
+        if (prev && cur === prev.mapped) continue;
+        const next = toVscCopy(cur);
+        if (next !== cur) {
+          vscOrigText.set(n, { orig: cur, mapped: next });
+          n.nodeValue = next;
+        }
       }
     });
+    const dmText = document.getElementById("dm-text");
+    if (dmText && dmText.placeholder !== "Add comment or note...") {
+      if (dmText.dataset.crxOrigPh == null) dmText.dataset.crxOrigPh = dmText.placeholder || "Message";
+      dmText.placeholder = "Add comment or note...";
+    }
   }
 
   // Wrap emojis in incoming messages (.msg-them .txt) with .crx-vsc-emo so CSS renders them as subtle
@@ -789,7 +959,10 @@
     shell.hidden = !isVsc;
     if (!isVsc) {
       document.documentElement.removeAttribute("data-crx-vsc-side");
+      document.documentElement.removeAttribute("data-crx-vsc-dm");
+      shell.classList.remove("dm-mode");
       syncLiveScaffold(false, false, 0);
+      restoreVscCopy();
       return;
     }
 
@@ -893,6 +1066,18 @@
       tlBody.hidden = !tlOpen;
     }
     updateBackButton();
+    syncDmMode();
+  }
+
+  function syncDmMode() {
+    if (!shell) return;
+    const isVsc = document.documentElement.getAttribute("data-crx-theme") === "vscode";
+    const rcEl = document.getElementById("rc");
+    const rcVisible = !!rcEl && !rcEl.hidden && !document.body.classList.contains("rc-parked");
+    const dmTab = document.getElementById("t-messages");
+    const inDm = isVsc && !!dmTab && !dmTab.hidden && !rcVisible && (!decoyEl || decoyEl.hidden);
+    document.documentElement.toggleAttribute("data-crx-vsc-dm", inDm);
+    shell.classList.toggle("dm-mode", inDm);
   }
 
   function activeSiteTab() {
@@ -1019,6 +1204,8 @@
     stLn.textContent = `Ln ${startOff + total + 1}, Col 1`;
     syncLiveScaffold(true, rcOpen, total);
     if (list && rcOpen) watchIncomingEmojis(list);
+    const dmList = document.getElementById("dm-msgs");
+    if (dmList) dmList.querySelectorAll(":scope > .m-them .bub-t").forEach((txt) => toneMsgTxt(txt));
     maskStrangerDom();
 
     // Tag the last sent message (.crx-last-me) and reflect Seen/Sent in the Status Bar
@@ -1072,6 +1259,7 @@
       }
     });
     updateBackButton();
+    syncDmMode();
   }
 
   function build() {
@@ -1105,7 +1293,7 @@
 
     const tbR = document.createElement("div"); tbR.className = "tb-right";
     tbFrBtn = document.createElement("button"); tbFrBtn.type = "button"; tbFrBtn.className = "tb-act"; tbFrBtn.hidden = true;
-    tbFrBtn.title = tbFrBtn.ariaLabel = "Friend request";
+    tbFrBtn.title = tbFrBtn.ariaLabel = "Add collaborator";
     tbFrBtn.appendChild(makeSvg("0 0 24 24", [
       { tag: "circle", cx: 9, cy: 8, r: 3.5 },
       { tag: "path", d: "M2.5 20a6.5 6.5 0 0 1 13 0" },
@@ -1212,7 +1400,7 @@
         ]
       },
       {
-        id: "friends", label: "Friends", pos: "top",
+        id: "friends", label: "Collaborators", pos: "top",
         shapes: [
           { tag: "circle", cx: 9, cy: 8, r: 3.5 },
           { tag: "path", d: "M2.5 20a6.5 6.5 0 0 1 13 0" },
@@ -1221,14 +1409,14 @@
         ]
       },
       {
-        id: "messages", label: "Messages", pos: "top",
+        id: "messages", label: "Threads", pos: "top",
         shapes: [
           { tag: "rect", x: 3, y: 5, width: 18, height: 14, rx: 2.5 },
           { tag: "path", d: "m3.8 6.5 8.2 6.2 8.2-6.2" }
         ]
       },
       {
-        id: "me", label: "Me", pos: "bot",
+        id: "me", label: "Account", pos: "bot",
         shapes: [
           { tag: "circle", cx: 12, cy: 12, r: 9 },
           { tag: "circle", cx: 12, cy: 9.5, r: 3 },
@@ -1428,6 +1616,10 @@
       if (area === "local" && ch.crxStats) readTodayStats();
       else chrome.storage.sync.get(CRX_DEFAULTS, sync);
     });
+    window.addEventListener("hashchange", () => { syncDmMode(); updateTelemetry(); });
+    new MutationObserver(() => { syncDmMode(); }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+    const dmTabEl = document.getElementById("t-messages");
+    if (dmTabEl) new MutationObserver(() => { syncDmMode(); }).observe(dmTabEl, { attributes: true, attributeFilter: ["hidden"] });
     setInterval(updateTelemetry, 800);
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();

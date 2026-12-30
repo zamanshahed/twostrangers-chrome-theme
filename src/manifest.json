@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Two Strangers Themes",
-  "version": "0.11.1",
+  "version": "0.11.2",
   "description": "Themes (incl. retro terminal, pager, and VS Code IDE disguise) and keyboard shortcuts for twostrangers.bd.",
   "permissions": [
     "storage"

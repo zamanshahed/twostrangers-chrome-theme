@@ -177,8 +177,13 @@
       // settings column (docked by the site on wide windows) becomes an overlay inside the pager screen
       `${sel} .rc-side:empty{display:none !important;}` +
       `${sel} body.set-docked .rc-side{position:absolute !important;inset:0 !important;width:auto !important;z-index:20;padding:10px !important;background:var(--bg);overflow-y:auto !important;scrollbar-width:thin;scrollbar-color:var(--green) transparent;}` +
-      // one scrollbar only: the pager body never scrolls while the chat is open
-      `${sel} body.rc-open{overflow:hidden !important;}` +
+      // one scrollbar only: the pager body never scrolls while the chat (unparked) or Messages split-view is open
+      `${sel} body.rc-open:not(.rc-parked){overflow:hidden !important;}` +
+      `${sel} body:has(#t-messages:not([hidden])){overflow:hidden !important;}` +
+      `${sel} #v-in:has(#t-messages:not([hidden])),${sel} #v-in:has(#t-messages:not([hidden])) > .pane,${sel} #t-messages:not([hidden]){height:100% !important;min-height:0 !important;padding:0 !important;max-width:none !important;}` +
+      `${sel} #t-messages .dm{height:100% !important;min-height:0 !important;}` +
+      `${sel} #t-messages .dm-side{height:100% !important;min-height:0 !important;overflow-y:auto !important;}` +
+      `${sel} body.dm-open .dm-chat{top:0 !important;height:100% !important;}` +
       `${sel} .messages,${sel} .rc-scroll{scrollbar-width:thin;scrollbar-color:var(--green) transparent;}` +
       `${sel} .home-art{display:none !important;}` +
       `${sel} .home-inner{display:block !important;width:100% !important;max-width:none !important;padding:14px !important;border:0 !important;box-shadow:none !important;background:transparent !important;}` +
@@ -277,14 +282,116 @@
       `${sel} body{position:fixed !important;top:92px !important;left:calc(48px + var(--vsc-side-w)) !important;right:var(--vsc-rside-w) !important;bottom:22px !important;` +
       `width:auto !important;height:auto !important;min-height:0 !important;margin:0 !important;overflow-x:hidden !important;overflow-y:auto !important;` +
       `background:#1e1e1e !important;contain:layout;font-family:${codeFont};scrollbar-width:thin;scrollbar-color:#424242 #1e1e1e;}` +
-      `${sel} body.rc-open{overflow:hidden !important;}` +
+      `${sel} body.rc-open:not(.rc-parked){overflow:hidden !important;}` +
+      `${sel} body:has(#t-messages:not([hidden])){overflow:hidden !important;}` +
       `@media (max-width:960px){${sel} body{left:48px !important;}}` +
       `@media (max-width:760px){${sel} body{right:0 !important;}}` +
       `@media (max-width:640px){${sel} body{left:0 !important;}}` +
+      // When viewing Messages on desktop (>960px), dock .dm-side into the VS Code left sidebar slot (left:48px, width:220px)
+      // instead of showing an extra column beside EXPLORER; .dm-chat takes the full editor viewport below .ed-head (57px).
+      `@media (min-width:961px){` +
+        `${sel}[data-crx-vsc-dm] body{top:35px !important;left:48px !important;}` +
+        `${sel}[data-crx-vsc-dm] #t-messages .dm{grid-template-columns:220px minmax(0,1fr) !important;gap:0 !important;}` +
+        `${sel}[data-crx-vsc-dm][data-crx-vsc-side="0"] #t-messages .dm{grid-template-columns:minmax(0,1fr) !important;}` +
+        `${sel}[data-crx-vsc-dm][data-crx-vsc-side="0"] #t-messages .dm-side{display:none !important;}` +
+        `${sel}[data-crx-vsc-dm] #t-messages .dm-side{padding:6px 8px 10px !important;border-right:1px solid #1e1e1e !important;}` +
+        `${sel}[data-crx-vsc-dm] #t-messages .dm-side .tab-top{height:29px !important;margin:0 4px 6px !important;}` +
+        `${sel}[data-crx-vsc-dm] #t-messages .dm-chat,${sel}[data-crx-vsc-dm] #t-messages .dm-none{box-sizing:border-box !important;padding-top:57px !important;}` +
+      `}` +
       // Fit site screens inside editor viewport & hide logged-in left nav rail (moved into VS Code Activity Bar)
       `${sel} #v-in > .nav{display:none !important;}` +
       `${sel} #v-in{grid-template-columns:minmax(0,1fr) !important;padding-left:0 !important;}` +
       `${sel} #v-in > .pane{margin-left:0 !important;width:100% !important;max-width:none !important;}` +
+      // Fit Messages/DM split view (#t-messages / .dm / .dm-chat) inside the fixed editor body (top:92px, bottom:22px)
+      // so .dm-foot (the reply composer) is never pushed 114px below the viewport by the site's height:100vh rule.
+      `${sel} #v-in:has(#t-messages:not([hidden])),${sel} #v-in:has(#t-messages:not([hidden])) > .pane,${sel} #t-messages:not([hidden]){height:100% !important;min-height:0 !important;padding:0 !important;max-width:none !important;}` +
+      `${sel} #t-messages .dm{height:100% !important;min-height:0 !important;background:#1e1e1e !important;}` +
+      // Messages left sidebar (.dm-side) -> VS Code Dark+ Threads panel
+      `${sel} #t-messages .dm-side{height:100% !important;min-height:0 !important;overflow-y:auto !important;background:#252526 !important;background-image:none !important;border-right:1px solid #1e1e1e !important;box-shadow:none !important;padding:12px 10px !important;font-family:"Segoe UI",system-ui,-apple-system,sans-serif !important;scrollbar-width:thin;scrollbar-color:#424242 #252526;}` +
+      `${sel} #t-messages .dm-side .tab-top{margin:0 4px 8px !important;align-items:center !important;}` +
+      `${sel} #t-messages .dm-side .tab-h{font-family:"Segoe UI",system-ui,sans-serif !important;font-size:11px !important;font-weight:700 !important;letter-spacing:.06em !important;text-transform:uppercase !important;color:#bbbbbb !important;margin:0 !important;}` +
+      `${sel} #dm-new{height:26px !important;min-height:0 !important;padding:0 10px !important;border-radius:2px !important;background:#0e639c !important;border:1px solid #1177bb !important;color:#ffffff !important;font-family:"Segoe UI",system-ui,sans-serif !important;font-size:12px !important;font-weight:500 !important;box-shadow:none !important;gap:4px !important;}` +
+      `${sel} #dm-new:hover{background:#1177bb !important;box-shadow:none !important;}` +
+      `${sel} #dm-new .ic{width:13px !important;height:13px !important;}` +
+      `${sel} #t-messages p.dm-who{margin:0 4px 10px !important;font-size:11.5px !important;line-height:1.4 !important;color:#858585 !important;}` +
+      `${sel} #t-messages .dm-side .push-card,${sel} #t-messages .dm-side .keep-card{background:#2d2d2d !important;border:1px solid #3c3c3c !important;border-left:3px solid #007acc !important;border-radius:2px !important;box-shadow:none !important;font-size:12px !important;}` +
+      `${sel} #t-messages .dm-rows,${sel} #t-messages .dm-rows.card{background:transparent !important;border:0 !important;box-shadow:none !important;border-radius:0 !important;padding:0 !important;}` +
+      // Render DM thread rows (#dm-rows) as authentic VS Code Explorer file tree items (e.g. <> Topu.html / ⚛ Topu.jsx)
+      `${sel} #t-messages #dm-rows::before{content:"\u25BE ${tpl === "html" ? "pages" : "threads"}";display:flex;align-items:center;height:22px;padding:0 8px;font-size:12.5px;color:#cccccc;font-family:"Segoe UI",system-ui,sans-serif;user-select:none;}` +
+      `${sel} #t-messages .dm-row{border-radius:0 !important;padding:2px 8px 2px 22px !important;height:24px !important;min-height:24px !important;gap:6px !important;background:transparent !important;border:0 !important;box-shadow:none !important;}` +
+      `${sel} #t-messages .dm-row:hover{background:#2a2d2e !important;}` +
+      `${sel} #t-messages .dm-row.is-open{background:#37373d !important;color:#ffffff !important;}` +
+      `${sel} #t-messages .dm-row .av,${sel} #t-messages .dm-row .ofl{width:16px !important;height:16px !important;border-radius:0 !important;background:transparent !important;font-size:0 !important;filter:none !important;opacity:1 !important;overflow:visible !important;}` +
+      `${sel} #t-messages .dm-row .av :is(img,svg,.av-img){display:none !important;}` +
+      `${sel} #t-messages .dm-row .av::before{content:"${tpl === "html" ? "<>" : "\\269B"}";color:${tpl === "html" ? "#e34c26" : "#61dafb"};font-size:${tpl === "html" ? "10px" : "12px"};font-weight:700;font-family:Consolas,"Cascadia Code",monospace;line-height:16px;display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;}` +
+      `${sel} #t-messages .dm-row .av > :not(img):not(svg):not(.av-img){width:6px !important;height:6px !important;right:-2px !important;bottom:0 !important;border-width:1px !important;}` +
+      `${sel} #t-messages .dm-row-main{flex-direction:row !important;align-items:center !important;justify-content:space-between !important;gap:4px !important;}` +
+      `${sel} #t-messages .dm-row-top{flex:1 !important;min-width:0 !important;}` +
+      `${sel} #t-messages .dm-row-bot{flex:none !important;}` +
+      `${sel} #t-messages .dm-row-time,${sel} #t-messages .dm-row-text{display:none !important;}` +
+      `${sel} #t-messages .dm-row-name{font-family:"Segoe UI",system-ui,sans-serif !important;font-size:13px !important;font-weight:400 !important;color:#cccccc !important;}` +
+      `${sel} #t-messages .dm-row.is-open .dm-row-name{color:#ffffff !important;}` +
+      `${sel} #t-messages .dm-row.is-unread .dm-row-name{color:#e2c08d !important;font-weight:500 !important;}` +
+      `${sel} #t-messages .dm-row-name::after{content:"${tpl === "html" ? ".html" : ".jsx"}";color:#858585;font-size:12px;}` +
+      `${sel} #t-messages .dm-unread{background:#007acc !important;color:#ffffff !important;border-radius:10px !important;font-size:10px !important;min-width:16px !important;height:16px !important;padding:0 5px !important;}` +
+      `${sel} #t-messages .of-old{min-height:30px !important;margin-top:10px !important;padding:4px 8px !important;border-radius:2px !important;font-size:11.5px !important;font-weight:500 !important;color:#858585 !important;justify-content:flex-start !important;}` +
+      `${sel} #t-messages .of-old:hover{background:#2a2d2e !important;color:#cccccc !important;}` +
+      // Messages right pane (.dm-chat / .dm-none) -> flat VS Code Dark+ editor thread
+      `${sel} #t-messages .dm-none,${sel} #t-messages .dm-chat,${sel} body.dm-open .dm-chat{background:#1e1e1e !important;background-image:none !important;border:0 !important;border-radius:0 !important;box-shadow:none !important;min-height:0 !important;padding:0 !important;}` +
+      `${sel} body.dm-open .dm-chat{top:0 !important;height:100% !important;}` +
+      `${sel} #t-messages .dm-chat > *{width:100% !important;max-width:none !important;margin-left:0 !important;margin-right:0 !important;}` +
+      `${sel} #t-messages .dm-head{background:#252526 !important;border:0 !important;border-bottom:1px solid #2b2b2b !important;border-radius:0 !important;box-shadow:none !important;margin:0 !important;padding:7px 14px !important;gap:9px !important;}` +
+      `${sel} #t-messages .dm-head .av,${sel} #t-messages .dm-head .ofl{width:26px !important;height:26px !important;border-radius:3px !important;font-size:11.5px !important;filter:grayscale(.75) contrast(1.05);opacity:.9;}` +
+      `${sel} #t-messages .dm-who h2{font-family:"Segoe UI",system-ui,sans-serif !important;font-size:13px !important;font-weight:600 !important;color:#cccccc !important;}` +
+      `${sel} #t-messages .dm-status{font-family:${codeFont} !important;font-size:11px !important;color:#858585 !important;}` +
+      `${sel} #t-messages .dm-status.is-on{color:#4ec9b0 !important;font-weight:500 !important;}` +
+      `${sel} #t-messages .dm-head .icon-btn{width:28px !important;height:28px !important;border-radius:2px !important;color:#9a9a9a !important;}` +
+      `${sel} #t-messages .dm-head .icon-btn:hover{background:#ffffff14 !important;color:#ffffff !important;}` +
+      `${sel} #t-messages .dm-share{margin:0 !important;padding:7px 14px !important;border-radius:0 !important;background:#252526 !important;border-bottom:1px solid #2b2b2b !important;box-shadow:none !important;font-size:12px !important;}` +
+      `${sel} #t-messages .dm-scroll{background:#1e1e1e !important;padding:0 0 12px !important;scrollbar-width:thin;scrollbar-color:#424242 #1e1e1e;}` +
+      // DM messages (#dm-msgs) -> same line-numbered React JSX / HTML code editor stream as #rc-msgs
+      `${sel} #dm-msgs{position:relative;margin:0 !important;padding:2px 18px 2px 64px !important;gap:1px !important;counter-reset:vsc-dm-ln ${startLn};font-family:${codeFont} !important;font-size:13.5px !important;line-height:1.65 !important;}` +
+      `${sel} #dm-msgs > li{position:relative;align-self:stretch !important;align-items:flex-start !important;max-width:none !important;width:100% !important;margin:0 !important;padding:1px 10px !important;counter-increment:vsc-dm-ln;text-align:left !important;}` +
+      `${sel} #dm-msgs > li::after{content:counter(vsc-dm-ln);position:absolute;left:-56px;top:2px;width:42px;text-align:right;color:#858585;font-size:12px;font-family:${codeFont};pointer-events:none;user-select:none;}` +
+      `${sel} #dm-msgs > li:hover{background:#ffffff06 !important;}` +
+      `${sel} #dm-msgs > .dm-day,${sel} #dm-msgs > .dm-note{margin:0 !important;}` +
+      `${sel} #dm-msgs > .dm-day span,${sel} #dm-msgs > .dm-note span{display:inline !important;background:transparent !important;border:0 !important;border-radius:0 !important;padding:0 !important;color:#6a9955 !important;font-family:${codeFont} !important;font-size:12.5px !important;font-weight:400 !important;font-style:italic;text-align:left !important;}` +
+      `${sel} #dm-msgs > .dm-day span::before,${sel} #dm-msgs > .dm-note span::before{content:"${sysBefore}";color:#6a9955;}` +
+      (tpl === "html" ? `${sel} #dm-msgs > .dm-day span::after,${sel} #dm-msgs > .dm-note span::after{content:" -->";color:#6a9955;}` : "") +
+      `${sel} #t-messages .dm-first{background:#252526 !important;border:1px solid #333333 !important;border-left:3px solid #007acc !important;border-radius:2px !important;color:#9a9a9a !important;font-family:${codeFont} !important;font-size:12px !important;font-weight:400 !important;margin:12px 18px 12px 64px !important;align-self:flex-start !important;}` +
+      `${sel} #dm-msgs .m .bub{width:100% !important;background:transparent !important;border:0 !important;border-radius:0 !important;padding:0 36px 0 0 !important;font-family:${codeFont} !important;font-size:13.5px !important;line-height:1.65 !important;box-shadow:none !important;color:#d4d4d4 !important;}` +
+      `${sel} #dm-msgs .m-me .bub{color:${meColor} !important;}` +
+      `${sel} #dm-msgs .m-me .bub:not(.is-emoji):not(.is-unsent) .bub-t::before{content:"${meBefore}";color:${mePreColor};}` +
+      `${sel} #dm-msgs .m-me .bub:not(.is-emoji):not(.is-unsent) .bub-t::after{content:"${meAfter}";color:${mePreColor};}` +
+      `${sel} #dm-msgs .m-them .bub:not(.is-emoji):not(.is-unsent) .bub-t::before{content:"${themBefore}";color:${themTagColor};}` +
+      `${sel} #dm-msgs .m-them .bub:not(.is-emoji):not(.is-unsent) .bub-t::after{content:"${themAfter}";color:${themTagColor};}` +
+      `${sel} #dm-msgs .m-me .bub.is-stopped{background:transparent !important;border:0 !important;border-left:2px dashed #f48771 !important;padding-left:8px !important;color:#f48771 !important;}` +
+      `${sel} #dm-msgs .m .bub.is-unsent{background:transparent !important;border:0 !important;color:#6a9955 !important;font-style:italic;}` +
+      `${sel} #dm-msgs .m .bub.is-unsent::before{content:"${sysBefore}";color:#6a9955;}` +
+      `${sel} #dm-msgs .m .bub.is-emoji{background:transparent !important;border:0 !important;padding:0 0 0 ${tpl === "html" ? "32px" : "46px"} !important;font-size:1.25rem !important;line-height:1.5 !important;filter:grayscale(1) contrast(1.25);opacity:.85;}` +
+      `${sel} #dm-msgs .m .bub.has-q{box-shadow:none !important;}` +
+      `${sel} #dm-msgs .m-them .bub-t .crx-vsc-emo{display:inline-block;font-variant-emoji:text;color:#d4d4d4 !important;filter:grayscale(1) contrast(1.35) brightness(.95);opacity:.82;font-size:1em;line-height:1;vertical-align:-0.08em;}` +
+      `${sel} #dm-msgs .m .bub-meta{justify-content:flex-start !important;font-family:${codeFont} !important;font-size:11px !important;color:#6e6e6e !important;margin:0 0 2px ${tpl === "html" ? "32px" : "46px"} !important;gap:8px !important;}` +
+      `${sel} #dm-msgs .m .bub-meta::before{content:"// ";color:#6a9955;opacity:.75;}` +
+      `${sel} #dm-msgs .m .bub-meta.is-seen{color:#4fc1ff !important;font-weight:500 !important;}` +
+      `${sel} #dm-msgs .m .bub-r{position:static !important;display:inline-flex !important;margin:1px 0 2px ${tpl === "html" ? "32px" : "46px"} !important;padding:1px 5px !important;border-radius:2px !important;background:#252526 !important;border:1px solid #3c3c3c !important;box-shadow:none !important;font-size:11px !important;filter:grayscale(1) contrast(1.1);opacity:.85;}` +
+      `${sel} #dm-msgs .m .reply-btn{right:6px !important;left:auto !important;top:50% !important;transform:translateY(-50%) !important;width:24px !important;height:22px !important;border-radius:2px !important;background:#2d2d2d !important;border:1px solid #3c3c3c !important;color:#cccccc !important;box-shadow:none !important;z-index:5 !important;}` +
+      `${sel} #dm-msgs .m .reply-btn:hover{background:#094771 !important;border-color:#007acc !important;color:#ffffff !important;}` +
+      `${sel} .ed-btn{height:20px !important;padding:0 6px !important;border-radius:2px !important;background:#2d2d2d !important;border:1px solid #3c3c3c !important;color:#cccccc !important;font-family:"Segoe UI",system-ui,sans-serif !important;font-size:11px !important;font-weight:500 !important;gap:4px !important;box-shadow:none !important;}` +
+      `${sel} .ed-btn .ic{width:11px !important;height:11px !important;}` +
+      `${sel} .ed-btn:hover{background:#094771 !important;border-color:#007acc !important;color:#ffffff !important;}` +
+      `${sel} #t-messages .dm-foot{background:#1e1e1e !important;border-top:1px solid #2b2b2b !important;padding:8px 14px 10px !important;margin:0 !important;}` +
+      `${sel} #t-messages .dm-foot.of-foot{background:#252526 !important;border:1px solid #333333 !important;border-radius:2px !important;box-shadow:none !important;color:#9a9a9a !important;font-size:12px !important;margin:8px 14px !important;width:calc(100% - 28px) !important;}` +
+      // Context menus + Friends (#t-friends) & Account (#t-me) tabs -> flat VS Code Dark+ styling
+      `${sel} .menu,${sel} .pane .menu.card{background:#252526 !important;border:1px solid #454545 !important;border-radius:3px !important;box-shadow:0 4px 16px rgba(0,0,0,.6) !important;padding:4px !important;font-family:"Segoe UI",system-ui,sans-serif !important;}` +
+      `${sel} :is(#t-friends,#t-me){font-family:"Segoe UI",system-ui,-apple-system,sans-serif !important;}` +
+      `${sel} :is(#t-friends,#t-me) .tab-h{font-size:18px !important;font-weight:400 !important;color:#cccccc !important;}` +
+      `${sel} :is(#t-friends,#t-me) .sec-h,${sel} #t-me .set-h{font-size:11px !important;font-weight:700 !important;letter-spacing:.05em !important;text-transform:uppercase !important;color:#bbbbbb !important;}` +
+      `${sel} :is(#t-friends,#t-me) :is(.card,.set-box,.push-card){background:#252526 !important;background-image:none !important;border:1px solid #333333 !important;border-radius:3px !important;box-shadow:none !important;}` +
+      `${sel} :is(#t-friends,#t-me) :is(.btn-primary,.btn-sm.btn-primary){background:#0e639c !important;border:1px solid #1177bb !important;border-radius:2px !important;color:#ffffff !important;box-shadow:none !important;}` +
+      `${sel} :is(#t-friends,#t-me) :is(.btn-primary,.btn-sm.btn-primary):hover{background:#1177bb !important;box-shadow:none !important;}` +
+      `${sel} :is(#t-friends,#t-me) .btn-ghost{background:#3a3d41 !important;border:1px solid #45494e !important;border-radius:2px !important;color:#ffffff !important;box-shadow:none !important;}` +
+      `${sel} :is(#t-friends,#t-me) :is(.av,.me-av,.mp-av){border-radius:3px !important;filter:grayscale(.75) contrast(1.05);opacity:.9;}` +
       `${sel} :is(.screen,.screen-home,.gate-inner,.screen-banned){min-height:100% !important;background:#1e1e1e !important;}` +
       `${sel} .screen-chat{height:100% !important;max-width:none !important;min-height:0 !important;}` +
       `${sel} .rc{inset:0 !important;left:0 !important;height:100% !important;transform:none !important;background:#1e1e1e !important;}` +
@@ -342,8 +449,8 @@
       `.crx-vsc-code{display:none;}` +
       `${sel} .crx-vsc-code{display:block;font-family:${codeFont} !important;font-size:13.5px !important;line-height:1.65 !important;color:#d4d4d4;padding:0 18px 0 0;user-select:none;}` +
       `${sel} .crx-vsc-code[hidden]{display:none !important;}` +
-      `${sel} #crx-vsc-top{padding-top:10px;}` +
-      `${sel} #crx-vsc-bot{padding-bottom:10px;}` +
+      `${sel} #crx-vsc-top,${sel} #crx-vsc-dm-top{padding-top:10px;}` +
+      `${sel} #crx-vsc-bot,${sel} #crx-vsc-dm-bot{padding-bottom:10px;}` +
       `${sel} .vsc-ln-row{display:flex;white-space:pre;}` +
       `${sel} .vsc-ln-row:hover{background:#ffffff06;}` +
       `${sel} .vsc-ln-num{width:56px;padding-right:18px;text-align:right;color:#858585;font-size:12px;flex:none;}` +
@@ -429,10 +536,14 @@
       `${sel} .typing em{color:#3794ff !important;font-style:italic;}` +
       // Composer -> active editor input line
       `${sel} .composer,${sel} .rc-foot{background:#252526 !important;border-top:1px solid #2b2b2b !important;padding:8px 14px !important;margin:0 !important;border-radius:0 !important;align-items:center !important;}` +
-      `${sel} .composer .dm-field{position:relative !important;display:flex !important;align-items:center !important;flex:1 !important;}` +
-      `${sel} .composer .dm-emo{position:absolute !important;left:6px !important;top:50% !important;bottom:auto !important;transform:translateY(-50%) !important;width:26px !important;height:26px !important;min-height:0 !important;padding:0 !important;display:grid !important;place-items:center !important;color:#858585 !important;background:transparent !important;border:0 !important;}` +
-      `${sel} .composer .dm-emo:hover{color:#cccccc !important;}` +
-      `${sel} .composer .dm-emo svg{width:17px !important;height:17px !important;}` +
+      `${sel} :is(.composer,.dm-form) .dm-field{position:relative !important;display:flex !important;align-items:center !important;flex:1 !important;}` +
+      `${sel} :is(.composer,.dm-form) .dm-emo{position:absolute !important;left:6px !important;top:50% !important;bottom:auto !important;transform:translateY(-50%) !important;width:26px !important;height:26px !important;min-height:0 !important;padding:0 !important;display:grid !important;place-items:center !important;color:#858585 !important;background:transparent !important;border:0 !important;}` +
+      `${sel} :is(.composer,.dm-form) .dm-emo:hover{color:#cccccc !important;}` +
+      `${sel} :is(.composer,.dm-form) .dm-emo svg{width:17px !important;height:17px !important;}` +
+      `${sel} .dm-foot .dm-form{align-items:center !important;padding:6px 8px !important;border-radius:3px !important;background:#252526 !important;border:1px solid #3c3c3c !important;box-shadow:none !important;}` +
+      `${sel} .dm-send{width:34px !important;height:34px !important;border-radius:2px !important;background:#0e639c !important;color:#ffffff !important;border:1px solid #1177bb !important;box-shadow:none !important;}` +
+      `${sel} .dm-send:hover:not(:disabled){background:#1177bb !important;box-shadow:none !important;}` +
+      `${sel} .dm-send:disabled{background:#2d2d2d !important;border-color:#3c3c3c !important;color:#6e6e6e !important;opacity:1 !important;}` +
       `${sel} .next-btn{background:#3a3d41 !important;color:#ffffff !important;border:1px solid #45494e !important;border-radius:2px !important;height:34px !important;min-height:0 !important;padding:0 14px !important;font-family:"Segoe UI",system-ui,sans-serif !important;font-size:12.5px !important;font-weight:500 !important;box-shadow:none !important;}` +
       `${sel} .next-btn:hover:not(:disabled){background:#45494e !important;border-color:#007acc !important;box-shadow:none !important;}` +
       `${sel} :is(#rc-text,#dm-text){background:#1e1e1e !important;color:#d4d4d4 !important;border:1px solid #3c3c3c !important;border-radius:2px !important;font-family:${codeFont} !important;font-size:13.5px !important;caret-color:#aeafad;padding:7px 10px 7px 38px !important;min-height:34px !important;}` +
